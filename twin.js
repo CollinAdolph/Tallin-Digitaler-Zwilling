@@ -92,7 +92,7 @@ async function init(){
   // Aktivierung: Präsentation per Folienwechsel, Handout per Sichtbarkeit
   if(document.body.classList.contains('handout')){
     // Es gibt nur eine Zeichenfläche: Sie wandert immer in die am meisten sichtbare Ansicht (vorher blieb beim Zurückscrollen eine leere Ansicht stehen)
-    const vis=new Map(),io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.intersectionRatio));let best=null,r=.15;vis.forEach((v,h)=>{if(v>r){r=v;best=h}});if(best&&best!==cur)activate(best)},{threshold:[0,.15,.3,.45,.6,.75,.9,1]});
+    const vis=new Map(),io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.intersectionRatio));let best=null,r=.15;vis.forEach((v,h)=>{if(v>r){r=v;best=h}});if(best&&best!==cur&&!document.querySelector(".t3.big"))activate(best)},{threshold:[0,.15,.3,.45,.6,.75,.9,1]});
     hosts.forEach(h=>{io.observe(h);h.addEventListener('pointerdown',()=>{if(cur!==h)activate(h)},true)});
   } else {
     const check=()=>{const h=document.querySelector('.s.on .t3');if(h&&h!==cur)activate(h)};
@@ -152,7 +152,8 @@ function buildUI(h){
     h.useBtns=USES.map((u,i)=>btn(u[0],i==0,b=>useSel(h,i),ub));useSel(h,0,true);
   }
   btn('Ansicht zurücksetzen',false,()=>{setCam(h.st.cam);need=true});
-  const fs=btn('⤢',false,()=>{const el=h;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.())?.catch?.(()=>{})});fs.setAttribute('aria-label','Vollbild');fs.title='Vollbild';
+  // eigenes Vollbild per CSS: die Fullscreen-API fehlt auf dem iPhone und ist im claude.ai-Rahmen gesperrt
+  const fs=btn('⤢',false,()=>big(h,!h.classList.contains('big')));fs.setAttribute('aria-label','Vollbild');fs.title='Vollbild';h.fs=fs;
   const leg=ui('div','t3leg',null,info);h.leg=leg;
 }
 function useSel(h,i,quiet){
@@ -168,6 +169,10 @@ function activate(h){
   if(cur&&cur!==h)cur.lab.textContent='';
   cur=h;h.prepend(renderer.domElement);fit();apply(h);setCam(h.st.cam);
 }
+function big(h,on){h.classList.toggle('big',on);document.documentElement.classList.toggle('t3big',on);h.fs.textContent=on?'✕':'⤢';h.fs.setAttribute('aria-label',on?'Vollbild schließen':'Vollbild');h.fs.title=on?'Vollbild schließen (Esc)':'Vollbild';
+  if(on&&cur!==h)activate(h);requestAnimationFrame(()=>{if(cur)fit()})}
+addEventListener('keydown',e=>{const b=document.querySelector('.t3.big');if(e.key==='Escape'&&b)big(b,false)});
+addEventListener('resize',()=>{if(cur)fit()});
 function fit(){const w=cur.clientWidth,hh=cur.clientHeight;renderer.setSize(w,hh,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';cam.aspect=w/hh;cam.updateProjectionMatrix();need=true}
 
 function apply(h){

@@ -213,7 +213,10 @@ body.handout .ho b{font-family:var(--fc);font-size:1.12em;margin-right:.3em}
 .t3{background:var(--paper) url(img/twin_vorschau.jpg) center/cover no-repeat}
 .t3.blank .t3lab,.t3.blank .t3bar,.t3.blank .t3info{display:none}
 .t3.blank::after{content:'Dein Browser zeigt das 3D-Modell gerade nicht. Das Bild ist eine Vorschau. Lade die Seite neu oder öffne sie in Chrome. Das Original der Stadt: 3d.tallinn.ee';position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:8px 12px;font-size:var(--t3);color:var(--ink)}
-.t3:fullscreen{height:100%;border-radius:0}
+.t3.big{position:fixed;inset:0;z-index:1000;width:auto;height:auto;max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
+.t3big{overflow:hidden}
+.t3big #top,.t3big #nav,.t3big #who{visibility:hidden}
+.t3big #deck{inset:0;z-index:999}
 .twrap{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(16px,2.4vw,36px);align-items:start}
 .live{display:inline-flex;align-items:center;min-height:44px;padding:.4em 1em;border-radius:5px;background:var(--a);color:#fff;text-decoration:none;font:600 var(--t3) var(--f)}
 .props{display:flex;flex-direction:column;gap:6px;margin-top:.4em}
@@ -536,7 +539,7 @@ if(HO){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})}
 else{
  $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
- addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input')||document.documentElement.classList.contains('t3big'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
  addEventListener('hashchange',()=>{const n=+location.hash.slice(2);if(n!==cur)go(n||0)});}
 
 const press=(wrap,btn)=>[...wrap.children].forEach(b=>b.setAttribute('aria-pressed',b==btn));
