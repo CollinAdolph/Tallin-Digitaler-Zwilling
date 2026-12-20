@@ -28,19 +28,22 @@ if(hosts.length)init().catch(e=>{console.error(e);hosts.forEach(h=>{h.classList.
 
 async function init(){
   D=await (await fetch('twin.json')).json();
-  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  // Safari verliert den WebGL-Kontext unter Last immer wieder: dort leichtere Einstellungen
+  const saf=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  renderer=new THREE.WebGLRenderer({antialias:!saf,powerPreference:'default'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,saf?1:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=saf?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   renderer.domElement.className='t3c';
-  const blank=on=>hosts.forEach(h=>h.classList.toggle('blank',on));
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();blank(true)});
-  renderer.domElement.addEventListener('webglcontextrestored',()=>{blank(false);need=true});
+  let lostT;const blank=on=>hosts.forEach(h=>h.classList.toggle('blank',on));
+  // kurzer Verlust wird still überbrückt, der Hinweis kommt erst, wenn der Kontext nicht zurückkehrt
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTimeout(lostT);lostT=setTimeout(()=>blank(true),4000)});
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);blank(false);need=true});
   scene=new THREE.Scene();scene.background=new THREE.Color('#dfe9ee');scene.fog=new THREE.Fog('#dfe9ee',1100,3200);
   cam=new THREE.PerspectiveCamera(40,1,2,6000);
   ctl=new OrbitControls(cam,renderer.domElement);ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=40;ctl.maxDistance=1800;ctl.enableDamping=false;
   ctl.addEventListener('change',()=>need=true);
   scene.add(new THREE.HemisphereLight('#ffffff','#9da396',0.6));
   light=new THREE.DirectionalLight('#fff6e6',3.4);light.castShadow=true;
-  const sz=innerWidth<900?1024:2048;light.shadow.mapSize.set(sz,sz);
+  const sz=(innerWidth<900||saf)?1024:2048;light.shadow.mapSize.set(sz,sz);
   Object.assign(light.shadow.camera,{left:-560,right:560,top:560,bottom:-560,near:10,far:3000});light.shadow.bias=-0.0006;light.shadow.normalBias=0.6;
   scene.add(light,light.target);
 
