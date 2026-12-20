@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tallinn: Handout</title>
-<meta name="claude:search" content="Interaktives Handout zum Durchscrollen über Tallinn und seinen digitalen Zwilling: mehr Grün in der Innenstadt, Bäume als Datensätze, Bürgerbeteiligung und Estlands digitaler Staat als Voraussetzung. Man scrollt durch Abschnitte mit Fotos, Karten und bedienbaren Modellen und tippt Fachbegriffe an. Heller Stil mit Fichtengrün, Violett und Ocker. Mit Straßenplaner und drei bedienbaren 3D-Ansichten.">
+<meta name="claude:search" content="Interaktives Handout zum Durchscrollen über Tallinn und seinen digitalen Zwilling: mehr Grün in der Innenstadt, Bäume als Datensätze, Bürgerbeteiligung und Estlands digitaler Staat als Voraussetzung. Man scrollt durch Abschnitte mit Fotos, Karten und bedienbaren Modellen und tippt Fachbegriffe an. Heller Stil mit Fichtengrün, Violett und Ocker. Mit drei bedienbaren 3D-Ansichten.">
 
 <style>
 /* Tallinn-Stil. Feste Bedeutung: Fichte = Grün und digitaler Zwilling (Teil A), Violett = digitaler Staat (Teil B), Ocker = Menschen und Beteiligung. Grau = Modell/Struktur. */
@@ -26,8 +26,7 @@ a{color:var(--b)}
 .fb:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
-<style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-italic.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2')}</style>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script><style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-italic.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2')}</style>
 </head>
 <body class="handout">
 <style>
@@ -109,9 +108,9 @@ body.handout .ho b{font-family:var(--fc);font-size:1.12em;margin-right:.3em}
 <h2>So arbeitest du mit diesem Handout</h2>
 <div class="idx">
 <a href="#s3" style="--c:var(--a)"><b>Teil A · Der digitale Zwilling</b>Was ist ein Zwilling, warum Grün, was sagen die Menschen?</a>
-<a href="#s10" style="--c:var(--b)"><b>Teil B · Digitalisierung als Voraussetzung</b>Was muss ein Staat schon können, damit so etwas funktioniert?</a>
+<a href="#t2" style="--c:var(--b)"><b>Teil B · Digitalisierung als Voraussetzung</b>Was muss ein Staat schon können, damit so etwas funktioniert?</a>
 </div>
-<p class="small">Die Grafiken lassen sich bedienen: Tasten, Regler und markierte Begriffe antippen. Die drei 3D-Modelle zeigen denselben Zwilling in drei Nutzungen: erkunden, pflegen, simulieren und mitplanen. Abschnitte mit grauem Hintergrund heißen <b>Selbst ausprobieren</b> und sind nur im Handout. Material: Westermann Praxis Geographie 10/2024, S. 30–32 (M1–M9).</p>
+<p class="small">Die Grafiken lassen sich bedienen: Tasten, Regler und markierte Begriffe antippen. Die drei 3D-Modelle zeigen denselben Zwilling in drei Nutzungen: erkunden, pflegen, simulieren und mitplanen. Material: Westermann Praxis Geographie 10/2024, S. 30–32 (M1–M9).</p>
 </section>
 
 
@@ -191,6 +190,7 @@ body.handout .ho b{font-family:var(--fc);font-size:1.12em;margin-right:.3em}
 <style>
 .t3{position:relative;height:min(60vh,560px);background:var(--paper);border-radius:4px;overflow:hidden;touch-action:none}
 .t3 .t3c{position:absolute;inset:0;display:block}
+.t3:not(.fail):not(:has(>.t3c))::before{content:'3D-Ansicht wird geladen …';position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:var(--t3)}
 .t3bar{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}
 .t3bar>*{pointer-events:auto}
 .t3b{min-height:36px;padding:.25em .7em;border:1px solid var(--rule);border-radius:4px;background:rgba(255,255,255,.94);font:600 13px var(--f);color:var(--ink);cursor:pointer}
@@ -277,19 +277,6 @@ body.handout .ho b{font-family:var(--fc);font-size:1.12em;margin-right:.3em}
 </section>
 
 
-<section class="s try" id="h6" data-ch="Teil A · Zwilling" style="--c:var(--a)">
-<p class="kick">Selbst ausprobieren · Straße planen</p>
-<h2>Plane deinen eigenen Querschnitt: Wie viel Grün bleibt übrig?</h2>
-<p class="model">Eigenes Modell zu M1 mit angenommenen Breiten, nicht aus dem Zwilling</p>
-<style>.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}@media (max-width:700px){.sl{grid-template-columns:1fr}}</style>
-<div class="sl">
-<div><label class="small" for="xl">Fahrspuren (je 3,5 m): <b id="xlv"></b></label><input type="range" id="xl" min="0" max="4" value="2"></div>
-<div><label class="small" for="xp">Parkstreifen (je 2,5 m): <b id="xpv"></b></label><input type="range" id="xp" min="0" max="2" value="0"></div>
-<div><label class="small" for="xr">Radwege (je 2 m): <b id="xrv"></b></label><input type="range" id="xr" min="0" max="2" value="2"></div>
-</div>
-<div class="st" style="margin-top:.6em"><svg id="street2" viewBox="0 0 700 300" role="img" aria-label="Selbst geplanter Straßenquerschnitt"></svg><div id="skpi2"></div></div>
-<p class="small">Gehwege (2 × 2,5 m) sind fest eingeplant. Der Rest der 25 m wird Grün.</p>
-</section>
 
 
 <style>
@@ -644,24 +631,6 @@ function heatView(v){const c=D.city,hb=$('#hbars');
   const v=document.createElement('span');v.className='v';v.textContent=fmt(hp,0)+' % / '+fmt(gp,0)+' %';r.append(l,b,v);hb.append(r)});
  const s2=document.createElement('p');s2.className='small';s2.textContent='Ganz Tallinn: '+fmt(c.heatKm2)+' km² von '+fmt(c.cityKm2)+' km² = '+fmt(c.heatKm2/c.cityKm2*100)+' % Hitzeinsel';hb.append(s2)}
 
-// ---------- s6: Straßenquerschnitt (Modell) ----------
-const KIND={geh:['Gehweg','#d8dcd9'],park:['Parken','#b8bfbb'],fahr:['Fahrspur','#8e9692'],rad:['Radweg','#c58a8a'],gruen:['Grün','#1d6a49']};
-function street(svg,box,segs){svg.innerHTML='';const S=26,x0=25;let x=x0;
- el('rect',{x:0,y:0,width:700,height:300,fill:'#f2f5f3'},svg);
- segs.forEach(([k,w])=>{const[n,c]=KIND[k];el('rect',{x,y:150,width:w*S,height:40,fill:c,stroke:'#fff','stroke-width':1.5},svg);
-  if(k=='gruen')for(let i=x+18;i<x+w*S-10;i+=46){el('rect',{x:i-2,y:105,width:4,height:45,fill:'#7a5a3a'},svg);el('circle',{cx:i,cy:100,r:18,fill:A,opacity:.85},svg)}
-  if(k=='fahr'){el('rect',{x:x+w*S/2-16,y:134,width:32,height:16,rx:3,fill:'#4e5753'},svg)}
-  if(w*S>40)txt(svg,x+w*S/2,212,n,{a:'middle',s:12,c:'#17221e',w:600});txt(svg,x+w*S/2,228,fmt(w,w%1?1:0)+' m',{a:'middle',s:11,c:'#58655f'});x+=w*S});
- el('line',{x1:x0,y1:250,x2:x,y2:250,stroke:'#58655f'},svg);txt(svg,(x0+x)/2,270,'25 m',{a:'middle',s:13,c:'#58655f',w:600});
- const sum=k=>segs.filter(s=>s[0]==k).reduce((a,s)=>a+s[1],0),gr=sum('gruen'),car=sum('fahr')+sum('park'),lanes=segs.filter(s=>s[0]=='fahr').length;
- box.innerHTML='';const kp=(v,t,c)=>{const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.style.color=c;b.textContent=v;d.append(b,t);box.append(d)};
- kp(fmt(gr*100,0)+' m²',' Grün je 100 m Straße ('+fmt(gr,1)+' m × 100 m)',A);
- kp(lanes+' Fahrspuren',' · Fläche für Autos: '+fmt(car/25*100,0)+' % ('+fmt(car,1)+' m von 25 m)','#4e5753')}
-if($('#street2')){const s2=()=>{const l=+$('#xl').value,p=+$('#xp').value,r=+$('#xr').value;$('#xlv').textContent=l;$('#xpv').textContent=p;$('#xrv').textContent=r;
- const rest=25-5-l*3.5-p*2.5-r*2;const segs=[['geh',2.5]];if(p)segs.push(['park',2.5]);if(r)segs.push(['rad',2]);const g1=Math.max(0,rest)/2;if(g1)segs.push(['gruen',g1]);for(let i=0;i<l;i++)segs.push(['fahr',3.5]);if(g1)segs.push(['gruen',g1]);if(r>1)segs.push(['rad',2]);if(p>1)segs.push(['park',2.5]);segs.push(['geh',2.5]);
- if(rest<0){$('#skpi2').textContent='Zu viel geplant: '+fmt(-rest,1)+' m mehr als die 25 m Straßenbreite. Nimm etwas weg.';$('#street2').innerHTML='';return}
- street($('#street2'),$('#skpi2'),segs)};['xl','xp','xr'].forEach(i=>$('#'+i).oninput=s2);s2()}
-
 // ---------- s12: Eckpfeiler ----------
 $$('#pil button').forEach(b=>b.onclick=e=>{if(e.target.closest('.fb'))return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')});
 
@@ -743,7 +712,7 @@ if(!HO){
   if(n.how){const d=mk('details');mk('summary',null,'So präsentierst du die Folie',d);mk('p',null,n.how,d)}
   const nx=NT[cur+1];mk('p','nmnext',nx?'Danach: '+nx.t+' ('+nx.sp+')':'Letzte Folie');
   const nav=mk('div','nmnav');const p=mk('button','btn','← Zurück',nav);p.onclick=()=>go(cur-1);const q=mk('button','btn','Weiter →',nav);q.onclick=()=>go(cur+1)}
- function setNM(on){NM=on;lsSet('tl-notizen',on?'1':null);nm.hidden=!on;document.body.classList.toggle('nmode',on);if(on&&!NT)fetch('notes.json').then(r=>r.json()).then(j=>{NT=j;render()});render()}
+ function setNM(on){NM=on;lsSet('tl-notizen',on?'1':null);nm.hidden=!on;document.body.classList.toggle('nmode',on);if(on&&!NT)fetch('notes.json').then(r=>r.json()).then(j=>{NT=j;render()}).catch(()=>setNM(false));render()}
  document.addEventListener('slidechange',render);
  // zweimal schnell auf den Folienzähler tippen schaltet die Notizenansicht um
  let lastTap=0;$('#cnt').addEventListener('click',()=>{const t=Date.now();if(t-lastTap<500)setNM(!NM);lastTap=t});

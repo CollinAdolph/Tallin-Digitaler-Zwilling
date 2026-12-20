@@ -85,7 +85,9 @@ async function init(){
   const pick=watchPick();
   // Aktivierung: Präsentation per Folienwechsel, Handout per Sichtbarkeit
   if(document.body.classList.contains('handout')){
-    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)activate(e.target)}),{threshold:.35});hosts.forEach(h=>io.observe(h));
+    // Es gibt nur eine Zeichenfläche: Sie wandert immer in die am meisten sichtbare Ansicht (vorher blieb beim Zurückscrollen eine leere Ansicht stehen)
+    const vis=new Map(),io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.intersectionRatio));let best=null,r=.15;vis.forEach((v,h)=>{if(v>r){r=v;best=h}});if(best&&best!==cur)activate(best)},{threshold:[0,.15,.3,.45,.6,.75,.9,1]});
+    hosts.forEach(h=>{io.observe(h);h.addEventListener('pointerdown',()=>{if(cur!==h)activate(h)},true)});
   } else {
     const check=()=>{const h=document.querySelector('.s.on .t3');if(h&&h!==cur)activate(h)};
     document.addEventListener('slidechange',check);check();
@@ -157,6 +159,7 @@ function useSel(h,i,quiet){
 function setCam(c){cam.position.set(c[0],c[1],-c[2]);ctl.target.set(c[3],c[4],-c[5]);ctl.update();need=true}
 
 function activate(h){
+  if(cur&&cur!==h)cur.lab.textContent='';
   cur=h;h.prepend(renderer.domElement);fit();apply(h);setCam(h.st.cam);
 }
 function fit(){const w=cur.clientWidth,hh=cur.clientHeight;renderer.setSize(w,hh,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';cam.aspect=w/hh;cam.updateProjectionMatrix();need=true}
