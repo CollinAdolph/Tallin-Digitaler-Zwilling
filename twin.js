@@ -22,22 +22,25 @@ const DAYS=[['21. März',2,20,2],['21. Juni',5,21,3],['21. Dezember',11,21,2]]; 
 
 const ui=(tag,cls,txt,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(parent)parent.append(e);return e};
 
-let D,R,scene,cam,ctl,renderer,light,ground,groundMat,orthoTex,bld,bldStarts,crowns,trunks,pCrowns,pTrunks,labels=[],layerObj={},planted=[],cur=null,need=true;
+let checked=0,D,R,scene,cam,ctl,renderer,light,ground,groundMat,orthoTex,bld,bldStarts,crowns,trunks,pCrowns,pTrunks,labels=[],layerObj={},planted=[],cur=null,need=true;
 const hosts=[...document.querySelectorAll('.t3')];
 if(hosts.length)init().catch(e=>{console.error(e);hosts.forEach(h=>{h.classList.add('fail');ui('p','small','3D-Modell konnte nicht geladen werden. Live: 3d.tallinn.ee',h)})});
 
 async function init(){
   D=await (await fetch('twin.json')).json();
   renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.domElement.className='t3c';
+  const blank=on=>hosts.forEach(h=>h.classList.toggle('blank',on));
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();blank(true)});
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{blank(false);need=true});
   scene=new THREE.Scene();scene.background=new THREE.Color('#dfe9ee');scene.fog=new THREE.Fog('#dfe9ee',1100,3200);
   cam=new THREE.PerspectiveCamera(40,1,2,6000);
   ctl=new OrbitControls(cam,renderer.domElement);ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=40;ctl.maxDistance=1800;ctl.enableDamping=false;
   ctl.addEventListener('change',()=>need=true);
   scene.add(new THREE.HemisphereLight('#ffffff','#9da396',0.6));
   light=new THREE.DirectionalLight('#fff6e6',3.4);light.castShadow=true;
-  const sz=innerWidth<900?2048:4096;light.shadow.mapSize.set(sz,sz);
+  const sz=innerWidth<900?1024:2048;light.shadow.mapSize.set(sz,sz);
   Object.assign(light.shadow.camera,{left:-560,right:560,top:560,bottom:-560,near:10,far:3000});light.shadow.bias=-0.0006;light.shadow.normalBias=0.6;
   scene.add(light,light.target);
 
@@ -212,8 +215,10 @@ function watchPick(){
 const pv=new THREE.Vector3();
 function loop(){
   requestAnimationFrame(loop);
+  if(cur&&cur.clientWidth&&Math.abs(cur.clientWidth-renderer.domElement.clientWidth)>1)fit();// Größe nachziehen, falls beim Aktivieren noch nicht gelayoutet
   if(!need||!cur)return;need=false;
   renderer.render(scene,cam);
+  if(!checked){checked=1;const g=renderer.getContext(),px=new Uint8Array(4);g.readPixels(g.drawingBufferWidth>>1,g.drawingBufferHeight>>1,1,1,g.RGBA,g.UNSIGNED_BYTE,px);if(g.isContextLost()||px[3]===0)hosts.forEach(h=>h.classList.add('blank'))}
   const L=cur.st.layers,lab=cur.lab,w=cur.clientWidth,h=cur.clientHeight;lab.textContent='';
   labels.forEach(l=>{if(l.plan&&!L.plan)return;pv.copy(l.v).project(cam);if(pv.z>1||Math.abs(pv.x)>1||Math.abs(pv.y)>1)return;
     const s=ui('span',l.plan?'plan':'',l.n,lab);s.style.left=((pv.x+1)/2*w)+'px';s.style.top=((1-pv.y)/2*h)+'px'});
