@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallinn: Handout</title>
+<meta name="claude:search" content="Interaktives Handout zum Durchscrollen über Tallinn und seinen digitalen Zwilling: mehr Grün in der Innenstadt, Bäume als Datensätze, Bürgerbeteiligung und Estlands digitaler Staat als Voraussetzung. Man scrollt durch Abschnitte mit Fotos, Karten und bedienbaren Modellen und tippt Fachbegriffe an. Heller Stil mit Fichtengrün, Violett und Ocker. Mit Straßenplaner und drei bedienbaren 3D-Ansichten.">
+
+<style>
+/* Tallinn-Stil. Feste Bedeutung: Fichte = Grün und digitaler Zwilling (Teil A), Violett = digitaler Staat (Teil B), Ocker = Menschen und Beteiligung. Grau = Modell/Struktur. */
+:root{color-scheme:light;--bg:#fff;--paper:#f2f5f3;--ink:#17221e;--mute:#58655f;--rule:#dbe2de;--a:#1d6a49;--b:#4b3f8f;--p:#a8600f;--sky:#dbe9ee;--ground:#e9ece6;--road:#8e9692;--f:'IBM Plex Sans',system-ui,sans-serif;--fc:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;--t1:clamp(30px,3.4vw,60px);--t2:clamp(18px,1.65vw,28px);--t3:clamp(15px,1.25vw,21px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 var(--t2)/1.45 var(--f);overflow:hidden}
+h1,h2{font-family:var(--fc);font-weight:700;line-height:1.06;margin:0 0 .45em;font-size:var(--t1);text-wrap:balance}
+h3{font:700 clamp(18px,1.4vw,24px)/1.15 var(--fc);margin:0 0 .25em}
+p{margin:0 0 .7em}
+a{color:var(--b)}
+.small{font-size:var(--t3);color:var(--mute)}
+.credit{font-size:12px;color:var(--mute)}
+.num{font:700 1.6em/1 var(--fc)}
+.calc{display:block;font-size:var(--t3);color:var(--mute)}
+.model{display:inline-block;font:600 12px var(--f);color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;margin-bottom:6px}
+.fb{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:0;border-radius:3px;padding:0 .2em;line-height:1.25;background:color-mix(in srgb,var(--c,var(--a)) 12%,transparent);box-shadow:inset 0 -2px 0 var(--c,var(--a))}
+.fb::after{content:'i';display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.25em;border-radius:50%;background:var(--c,var(--a));color:#fff;font:700 .62em/1 var(--f);vertical-align:.32em}
+.fb:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-italic.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2')}</style>
+</head>
+<body class="handout">
+<style>
+#top{position:fixed;inset:0 0 auto 0;height:52px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:1px solid var(--rule);z-index:5;font-size:15px}
+#top .ttl{font:700 19px var(--fc);white-space:nowrap}
+#chap{display:flex;gap:6px;flex:1}
+#chap button{flex:1;border:0;background:none;padding:6px 0 0;text-align:left;cursor:pointer;font:600 13px var(--f);color:var(--mute);border-top:4px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chap button.on{color:var(--ink);border-top-color:var(--c)}
+#cnt{color:var(--mute);white-space:nowrap}
+#deck{position:fixed;inset:52px 0 0 0}
+.s{position:absolute;inset:0;display:none;padding:clamp(20px,3vw,50px) clamp(20px,3.4vw,64px) 96px;overflow:auto;-webkit-overflow-scrolling:touch}
+.s.on{display:block;animation:in .4s ease both}
+@keyframes in{from{opacity:0}}
+.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,56px);align-items:center}
+.split.on{display:grid}
+.kick{font:600 var(--t3) var(--f);color:var(--c,var(--mute));margin:0 0 .5em}
+figure{margin:0}
+figure img{width:100%;display:block;border-radius:3px;object-fit:cover}
+figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+.facts{list-style:none;margin:0 0 .8em;padding:0}
+.facts li{display:grid;grid-template-columns:6.4em 1fr;gap:.8em;padding:.5em 0;border-top:1px solid var(--rule);align-items:baseline}
+.facts li:last-child{border-bottom:1px solid var(--rule)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:.3em 0 .7em}
+.btn{min-height:44px;padding:.4em .95em;border:1.5px solid var(--rule);border-radius:5px;background:#fff;color:var(--ink);font:600 var(--t3) var(--f);cursor:pointer}
+.btn[aria-pressed=true]{background:var(--c,var(--a));border-color:var(--c,var(--a));color:#fff}
+input[type=range]{width:100%;accent-color:var(--c,var(--a));height:32px}
+svg text{font-family:var(--f)}
+#nav{position:fixed;right:20px;bottom:18px;display:flex;gap:8px;z-index:6}
+#nav button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--rule);background:#fff;font:700 22px var(--f);cursor:pointer;color:var(--ink)}
+#who{position:fixed;left:24px;bottom:24px;font:600 13px var(--f);color:var(--mute);z-index:6}
+#pop{position:fixed;z-index:9;width:min(440px,92vw);background:#fff;border-radius:6px;border-top:6px solid var(--pc,var(--a));padding:14px 18px 16px;box-shadow:0 10px 30px rgba(10,20,15,.2);display:none;font-size:var(--t3);line-height:1.45}
+#pop .lab{font:600 12px var(--f);color:var(--pc,var(--a));margin:0 0 2px}
+#pop b{display:block;font:700 24px/1.1 var(--fc);margin-bottom:6px}
+#pop .ex{margin-top:10px;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--pc,var(--a)) 9%,#fff)}
+.ho{display:none}
+@media (max-width:900px){.split.on{grid-template-columns:1fr}#top .ttl{display:none}}
+body.handout{overflow:auto}
+body.handout #deck{position:static;padding-top:52px}
+body.handout .s{position:relative;display:block;inset:auto;overflow:visible;padding:44px clamp(20px,5vw,90px);border-bottom:1px solid var(--rule)}
+body.handout .s.on{animation:none}
+body.handout .split{display:grid}
+body.handout .hero{min-height:70vh;padding:0!important}
+body.handout #nav,body.handout #cnt,body.handout #who,body.handout .pr{display:none}
+body.handout .ho{display:block;margin-top:1em;padding:12px 16px;background:color-mix(in srgb,var(--c,var(--a)) 7%,#fff);border-left:5px solid var(--c,var(--a));border-radius:0 5px 5px 0;font-size:var(--t3)}
+body.handout .ho b{font-family:var(--fc);font-size:1.12em;margin-right:.3em}
+@media (max-width:900px){body.handout .split{grid-template-columns:1fr}}
+.try{background:var(--paper)}
+.try .kick{color:var(--c)}
+</style>
+
+<header id="top"><span class="ttl">Tallinn · Handout</span><div id="chap"></div><span id="cnt"></span></header>
+
+<main id="deck">
+<style>
+.hero{padding:0!important;color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:rgba(12,22,18,.5)}
+.hero .cap{position:absolute;left:clamp(24px,5vw,90px);bottom:clamp(60px,10vh,120px);max-width:min(860px,80vw)}
+.hero h1{font-size:clamp(36px,4.4vw,78px)}
+.hero .lq{font-size:clamp(19px,1.6vw,28px);border-left:5px solid #fff;padding-left:16px;margin:0 0 1em}
+.hero .credit{position:absolute;right:16px;top:10px;color:#e3ebe7;text-shadow:0 0 4px #000}
+.hero .who{font:600 clamp(15px,1.1vw,19px) var(--f)}
+</style>
+<section class="s hero" id="t1" data-ch="Einstieg" data-sp="Linus · Collin">
+<img src="img/altstadt_gruen.jpg" alt="Blick über Tallinns Altstadt mit Stadtmauertürmen, umgeben von dichten Baumkronen"><div class="shade"></div>
+<div class="cap">
+<h1>Tallinn: Mit einem digitalen Zwilling zur grüneren Stadt?</h1>
+<p class="lq">Welche Digitalisierung braucht ein digitaler Zwilling – und ist Tallinn damit ein Vorbild für andere Großstädte?</p>
+<p class="who">Linus Roy · Collin Adolph</p>
+<p class="small" style="color:#e3ebe7">Visualisierung erstellt mithilfe von Claude (Anthropic)</p>
+</div>
+<span class="credit">Tallinner Altstadt, 2009 · Jpatokal, CC BY-SA 3.0 [B1]</span>
+</section>
+
+
+<style>.idx{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1.2em 0}.idx a{display:block;text-decoration:none;color:var(--ink);border-top:6px solid var(--c);padding:12px 0}.idx b{display:block;font:700 clamp(21px,1.8vw,30px) var(--fc)}@media (max-width:900px){.idx{grid-template-columns:1fr}}</style>
+<section class="s" id="h0" data-ch="Einstieg">
+<p class="kick">Handout zur Präsentation · Linus Roy · Collin Adolph</p>
+<h2>So arbeitest du mit diesem Handout</h2>
+<div class="idx">
+<a href="#s3" style="--c:var(--a)"><b>Teil A · Der digitale Zwilling</b>Was ist ein Zwilling, warum Grün, was sagen die Menschen?</a>
+<a href="#s10" style="--c:var(--b)"><b>Teil B · Digitalisierung als Voraussetzung</b>Was muss ein Staat schon können, damit so etwas funktioniert?</a>
+</div>
+<p class="small">Die Grafiken lassen sich bedienen: Tasten, Regler und markierte Begriffe antippen. Die drei 3D-Modelle zeigen denselben Zwilling in drei Nutzungen: erkunden, pflegen, simulieren und mitplanen. Abschnitte mit grauem Hintergrund heißen <b>Selbst ausprobieren</b> und sind nur im Handout. Material: Westermann Praxis Geographie 10/2024, S. 30–32 (M1–M9).</p>
+</section>
+
+
+<section class="s" id="s2" data-ch="Einstieg" data-sp="Collin">
+<p class="kick">Leitfrage</p>
+<h2 style="max-width:22em">Erst zeigen wir, was Tallinns digitaler Zwilling kann – dann, was ein Land dafür schon können muss</h2>
+<style>.road{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,48px);margin-top:1.2em}.road>div{border-top:6px solid var(--c);padding-top:12px}.road ol{margin:.3em 0 0;padding-left:1.2em;font-size:var(--t3)}.road li{margin-bottom:.35em}@media (max-width:900px){.road{grid-template-columns:1fr}}</style>
+<div class="road">
+<div style="--c:var(--a)"><h3>Teil A · Der digitale Zwilling</h3><p class="small" style="margin:0">Collin</p><ol><li>Tallinn will mehr Grün in der Innenstadt (M1)</li><li>Warum Grün: Theorie und Lage in Tallinn</li><li>Was ein digitaler Zwilling ist (M4)</li><li>Green Twins: der Baum als Datensatz (M5, M6)</li><li>Was der Zwilling rechnet: Sonne und Schatten</li><li>Was die Bevölkerung sagt (M7)</li></ol></div>
+<div style="--c:var(--b)"><h3>Teil B · Digitalisierung als Voraussetzung</h3><p class="small" style="margin:0">Linus, Urteil: beide</p><ol><li>Estland, ein digitaler Staat (M3)</li><li>Die drei Eckpfeiler (M2) und unsere Prüfung</li><li>Grenzen des Ansatzes</li><li>Andere Städte (M8, M9)</li><li>Urteil: Vorbild oder Sonderfall?</li></ol></div>
+</div>
+</section>
+
+<!-- ===== Teil A ===== -->
+<section class="s" id="s3" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Ausgangslage (M1)</p>
+<h2 style="max-width:24em">Nur etwa 3 % der Stadt sind Parks – der Bürgermeister will das Grün in der Innenstadt deutlich ausdehnen</h2>
+<ul class="facts" style="max-width:52em;font-size:var(--t2)">
+<li><span class="num" style="color:var(--a)">10,7 m²</span><span>öffentliches Grün je Einwohner, bei knapp 450 000 Einwohnern</span></li>
+<li><span class="num" style="color:var(--a)">≈ 160 km²</span><span>Stadtfläche, aus M1 zurückgerechnet<span class="calc">10,7 m² × 450 000 = 4 815 000 m² Grün · 4 815 000 m² ÷ 0,03 = 160 500 000 m² ≈ 160,5 km²</span></span></li>
+<li><span class="num" style="color:var(--a)">Plan</span><span>Straßenzüge sperren und zu promenadenartigen <button class="fb" data-g="gruenzug">Grünzügen</button> umwidmen – die Innenstadt muss aber per Auto erreichbar bleiben. Auch neue Straßen sind nicht ausgeschlossen.</span></li>
+</ul>
+<p class="small">Quelle: [1] M1; Rückrechnung: eigene Rechnung</p>
+<div class="ho"><b>Kurz:</b> 3 % Parks · 10,7 m² Grün je Einwohner · Ziel: Straßen zu Grünzügen umwidmen, ohne die Innenstadt abzuhängen · Zielkonflikt Grün ↔ Erreichbarkeit</div>
+</section>
+
+
+<style>
+.th{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,2.6vw,40px);align-items:start}
+.th svg{width:100%;height:auto;max-height:46vh;background:var(--paper);border-radius:4px}
+.thx{font-size:var(--t3)}.thx p{margin:0 0 .6em}
+.wbar{display:flex;height:34px;border-radius:3px;overflow:hidden;margin:4px 0 2px}
+.wbar div{display:grid;place-items:center;color:#fff;font:700 13px var(--f);white-space:nowrap;overflow:hidden;transition:width .35s}
+@media (max-width:900px){.th{grid-template-columns:1fr}}
+</style>
+<section class="s" id="sT" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Warum Grün: die Theorie</p>
+<h2>Grün kühlt, lüftet und hält Wasser fest – drei Leistungen, die eine versiegelte Stadt verliert</h2>
+<div class="btns" id="thtabs"></div>
+<div class="th"><div id="thfig"></div><div class="thx" id="thtxt"></div></div>
+<div class="ho"><b>Kurz:</b> Hitzeinsel: Stadt speichert Wärme, verdunstet wenig, ist wärmer als das Umland · Frischluftschneise: kühle Luft strömt durch freie Bahnen in die Stadt · Schwammstadt: Je mehr versiegelt ist, desto mehr Regen fließt ab (natürlich 10 %, stark versiegelt 55 %)</div>
+</section>
+<style>
+.gb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,2.6vw,40px);align-items:start}
+.ben{list-style:none;margin:0;padding:0;font-size:var(--t3)}
+.ben li{padding:.35em 0;border-top:1px solid var(--rule)}
+.ben b{display:block;font:700 1.12em var(--fc)}
+.hmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.hmap svg{width:100%;height:auto;max-height:44vh}
+.drow{display:grid;grid-template-columns:6.6em 1fr 7.6em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.drow .bars div{height:7px;border-radius:2px;margin:1px 0}
+.drow .v{font-size:12px;color:var(--mute);white-space:nowrap}
+.lab2{font-size:var(--t3);margin-top:.9em;padding:10px 14px;background:var(--paper);border-radius:4px}
+@media (max-width:900px){.gb,.hmap{grid-template-columns:1fr}}
+</style>
+<section class="s" id="sG" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Warum Grün: die Lage in Tallinn</p>
+<h2>Wo großes Grün fehlt, wird es heiß: Am 19. Juni 2021 war Mustamäe zu 43 % Hitzeinsel, das grüne Pirita zu unter 1 %</h2>
+<div class="gb">
+<ul class="ben">
+<li><b>15 % der Stadt waren Hitzeinsel</b>Am 19. Juni 2021 zählte die Stadt 24,5 km² von 159,4 km² als <button class="fb" data-g="hitze">Hitzeinsel</button> [15].</li>
+<li><b>Muster: wenig Grün, viel Hitze</b>Die Plattenbau-Stadtteile Mustamäe, Kristiine und Lasnamäe haben kaum große Grünflächen und die meisten Hitzeinseln; Pirita und Nõmme, grün und locker bebaut, fast keine.</li>
+<li><b>Tallinns Antworten</b>Ein 100 m breiter Grünkorridor um die Altstadt als <button class="fb" data-g="frischluft">Frischluftschneise</button>, der „Insektenweg“ Putukaväil und neue Straßenbäume [16].</li>
+<li><b>Achtung</b>Zusammenhang heißt nicht Ursache: Auch Bebauungsdichte und Bodenbelag wirken mit.</li>
+</ul>
+<div>
+<div class="btns" id="hview"><button class="btn" aria-pressed="true" data-v="bars">Balken</button><button class="btn" aria-pressed="false" data-v="scatter">Streudiagramm</button><button class="btn" aria-pressed="false" data-v="big">Karte groß</button></div>
+<div class="hmap"><svg id="hmapsvg" role="img" aria-label="Karte Tallinns mit Hitzeinseln und großen Grünflächen"></svg><div id="hbars"></div></div>
+<p class="small" style="margin:.4em 0 0">Hitzeinseln: Datensatz „soojussaared 2021“ der Stadt Tallinn, Aufnahme 19.06.2021; große Grünflächen: ab 10 ha laut Stadtplanung [15] [16]. Anteile: eigene Berechnung mit vereinfachten Geometrien.</p>
+</div>
+</div>
+<div class="lab2"><b>Labor Erde 2.0:</b> Genau diese Fragen untersuchen wir für Werl – wo Hitze und Starkregen am stärksten sind, wie sich Oberflächen aufheizen und wie viel Regen Böden aufnehmen.</div>
+<div class="ho"><b>Kurz:</b> Tallinn: 15 % der Stadt Hitzeinsel (19.06.2021) · viel in Mustamäe, Kristiine, Lasnamäe (wenig Grün), kaum in Pirita und Nõmme (viel Grün) · Antworten: Grünkorridor um die Altstadt, Putukaväil, Straßenbäume · Korrelation ≠ Kausalität</div>
+</section>
+
+
+<style>
+.t3{position:relative;height:min(60vh,560px);background:var(--paper);border-radius:4px;overflow:hidden;touch-action:none}
+.t3 .t3c{position:absolute;inset:0;display:block}
+.t3bar{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}
+.t3bar>*{pointer-events:auto}
+.t3b{min-height:36px;padding:.25em .7em;border:1px solid var(--rule);border-radius:4px;background:rgba(255,255,255,.94);font:600 13px var(--f);color:var(--ink);cursor:pointer}
+.t3b[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#fff}
+.t3sun,.t3uses{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.t3time{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);border-radius:4px;padding:2px 10px;font:600 13px var(--f)}
+.t3time input{width:min(220px,30vw)}
+.t3stat{background:rgba(255,255,255,.94);border-radius:4px;padding:8px 10px;font:600 13px var(--f)}
+.t3info{position:absolute;left:8px;bottom:8px;max-width:min(380px,70%);z-index:2;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.t3info>*{pointer-events:auto}
+.t3hint{font:600 12px var(--f);color:var(--mute);background:rgba(255,255,255,.9);border-radius:4px;padding:5px 8px}
+.t3card:not(:empty){background:#fff;border-radius:4px;border-left:5px solid var(--a);padding:8px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.t3card h4{margin:0 0 4px;font:700 16px var(--fc)}.t3card p{margin:2px 0}.t3card .src{font-size:12px;color:var(--mute)}
+.t3leg:not(:empty){display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.92);border-radius:4px;padding:6px 8px;font-size:12px}
+.t3leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.t3lab{position:absolute;inset:0;pointer-events:none;z-index:1}
+.t3lab span{position:absolute;transform:translate(-50%,-50%);font:700 13px var(--f);color:#17221e;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.t3lab span.plan{color:#fff;background:var(--p)}
+.t3.fail{display:grid;place-items:center}
+.t3:fullscreen{height:100%;border-radius:0}
+.twrap{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(16px,2.4vw,36px);align-items:start}
+.live{display:inline-flex;align-items:center;min-height:44px;padding:.4em 1em;border-radius:5px;background:var(--a);color:#fff;text-decoration:none;font:600 var(--t3) var(--f)}
+.props{display:flex;flex-direction:column;gap:6px;margin-top:.4em}
+.props button{all:unset;cursor:pointer;display:block;padding:7px 12px;border-left:4px solid var(--rule);font:600 var(--t3) var(--f)}
+.props button[aria-pressed=true]{border-left-color:var(--a);background:color-mix(in srgb,var(--a) 8%,#fff)}
+.props button span{display:none;font-weight:400;margin-top:3px}
+.props button[aria-pressed=true] span{display:block}
+@media (max-width:900px){.twrap{grid-template-columns:1fr}}
+</style><section class="s" id="s4" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Begriff (M4) · Nutzung 1: Erkunden</p>
+<h2>Ein digitaler Zwilling bildet die Stadt aus Daten nach – hier Tallinns Innenstadt zum Anfassen</h2>
+<div class="twrap">
+<div class="t3" data-mode="overview"></div>
+<div>
+<p style="font-size:var(--t3)">„Ein Digitaler Zwilling ist ein virtuelles Abbild eines physischen Guts. Er bildet den aktuellen Zustand eines Systems ab und kann dadurch das Verhalten dieses Systems vorhersagen.“ <span class="small">(Fraunhofer IESE, zit. nach Deutscher Städtetag 2023, S. 27, in M4)</span></p>
+<p class="small" style="margin:0">Die fünf Eigenschaften eines <button class="fb" data-g="udz">urbanen digitalen Zwillings</button>:</p>
+<div class="props" id="props"></div>
+<p style="margin-top:.7em"><a class="live" href="https://3d.tallinn.ee" target="_blank" rel="noopener">Original der Stadt: 3d.tallinn.ee ↗</a></p>
+<p class="small">Selbst erkunden: <a href="https://3d.tallinn.ee" target="_blank" rel="noopener">3d.tallinn.ee</a> – links unter „Kihid“ die Ebenen, unter „3D tööriistad“ die Werkzeuge Daylight und Shadow cast.</p>
+<p class="small">Modell: 960 × 1000 m um den Freiheitsplatz, nachgebaut aus den offenen Daten der Stadt Tallinn und dem Luftbild des Landesamts [15] [16] [19]. Gelände vereinfacht als Ebene.</p>
+</div>
+</div>
+<div class="ho"><b>Kurz:</b> virtuelles Abbild der realen Stadt aus vielen Datenebenen (Gebäude, Bäume, Grünflächen, Klima) · modular je nach Zweck · Zustand abbilden → Verhalten vorhersagen → Entscheidungen testen · Tallinns Original: 3d.tallinn.ee</div>
+</section>
+
+
+
+<style>.gt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,2.6vw,44px);align-items:start}.gt figure img{height:min(46vh,420px)}.pipe{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:.6em 0;font-size:var(--t3)}.pipe div{border-top:4px solid var(--a);padding-top:6px}@media (max-width:900px){.gt{grid-template-columns:1fr}}</style>
+<section class="s" id="s5" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Green Twins (M5, M6) · Nutzung 2: Grün pflegen</p>
+<h2>Green Twins bringt das Grün in den Zwilling: Jeder Baum wird zum Datensatz – Höhe und Krone aus dem Laserscan</h2>
+<div class="twrap">
+<div class="t3" data-mode="trees"></div>
+<div style="font-size:var(--t3)">
+<p><b>So entsteht der Datensatz:</b> Drohne fotografiert die Krone · Algorithmus erkennt die Art · Laserscan misst Höhe und Wurzeln · alles fließt in den Zwilling (M6).</p>
+<p><b>Projekt:</b> Tallinn und Helsinki, gestartet im Januar 2021 (M5), Pilotphase bis 2023 [3]. Ziel: <button class="fb" data-g="hitze">Hitzeinseln</button> abschwächen; Kosten, Schatten, Wind und <button class="fb" data-g="mikroklima">Mikroklima</button> vorab berechnen (M6).</p>
+<p><a href="https://www.youtube.com/watch?v=z1mrDrjBPzc" target="_blank" rel="noopener">Projektvideo von Green Twins ansehen ↗</a></p>
+<p class="small">Bäume im Modell: Straßenbäume aus dem Laserscan 2024 der Stadt Tallinn mit gemessener Höhe und Kronenfläche [16].</p>
+</div>
+</div>
+<div class="ho"><b>Kurz:</b> Green Twins (Tallinn + Helsinki, 2021–2023): Vegetation als eigene Ebene · Drohne + Algorithmus + Laserscan → Datensatz je Baum · Prognose von Wachstum, Schatten, Kosten, Mikroklima</div>
+</section>
+
+<style>
+.st{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(18px,2.6vw,40px);align-items:start}
+.st svg{width:100%;height:min(40vh,330px)}
+.st .kpi{border-top:1px solid var(--rule);padding:.45em 0;font-size:var(--t3)}
+.st .kpi b{display:block;font:700 clamp(26px,2.2vw,38px)/1.05 var(--fc)}
+@media (max-width:900px){.st{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s6" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Teil A · Was der Zwilling rechnet · Nutzung 3: Simulieren und mitplanen</p>
+<h2>Der Zwilling berechnet Sonne und Schatten für jeden Tag – und zeigt, wo neue Bäume eine Straße beschatten würden</h2>
+<div class="twrap">
+<div class="t3" data-mode="sun"></div>
+<div style="font-size:var(--t3)">
+<p><b>Ausprobieren:</b> Am 21. Juni um 14 Uhr steht die Sonne in Tallinn rund 53° hoch, am 21. Dezember um 12 Uhr nur etwa 7°. Entsprechend kurz oder lang fallen die Schatten.</p>
+<p><b>Tagesverlauf:</b> Spielt den Schattenwurf von 5 bis 21 Uhr ab.</p>
+<p><b>Bäume pflanzen:</b> Tippe auf eine Straße. Der neue Baum wirft sofort Schatten – genau diese Frage stellt Green Twins für Grünzüge (M1, M6).</p>
+<p class="small">Sonnenstand berechnet für 59,44° N, 24,75° O; Uhrzeit in Ortszeit. Neue Bäume sind ein Modell: 8 m hoch, Krone 6 m.</p>
+</div>
+</div>
+<div class="ho"><b>Kurz:</b> Sonnenstand für jedes Datum und jede Uhrzeit · Schatten von Gebäuden und Bäumen · neue Bäume virtuell pflanzen, bevor gebaut wird (M1, M6)</div>
+</section>
+
+
+<section class="s try" id="h6" data-ch="Teil A · Zwilling" style="--c:var(--a)">
+<p class="kick">Selbst ausprobieren · Straße planen</p>
+<h2>Plane deinen eigenen Querschnitt: Wie viel Grün bleibt übrig?</h2>
+<p class="model">Eigenes Modell zu M1 mit angenommenen Breiten, nicht aus dem Zwilling</p>
+<style>.sl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}@media (max-width:700px){.sl{grid-template-columns:1fr}}</style>
+<div class="sl">
+<div><label class="small" for="xl">Fahrspuren (je 3,5 m): <b id="xlv"></b></label><input type="range" id="xl" min="0" max="4" value="2"></div>
+<div><label class="small" for="xp">Parkstreifen (je 2,5 m): <b id="xpv"></b></label><input type="range" id="xp" min="0" max="2" value="0"></div>
+<div><label class="small" for="xr">Radwege (je 2 m): <b id="xrv"></b></label><input type="range" id="xr" min="0" max="2" value="2"></div>
+</div>
+<div class="st" style="margin-top:.6em"><svg id="street2" viewBox="0 0 700 300" role="img" aria-label="Selbst geplanter Straßenquerschnitt"></svg><div id="skpi2"></div></div>
+<p class="small">Gehwege (2 × 2,5 m) sind fest eingeplant. Der Rest der 25 m wird Grün.</p>
+</section>
+
+
+<style>
+.voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,30px);margin-top:.6em}
+.voices>div{border-top:6px solid var(--p);padding-top:10px}
+.voices blockquote{margin:0 0 .6em;font-size:var(--t2)}
+.voices h3{color:var(--p)}
+.voices .eig{font:600 13px var(--f);color:var(--a)}
+@media (max-width:900px){.voices{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s7" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--p)">
+<p class="kick">Teil A · Bevölkerung (M7)</p>
+<h2>Der Zwilling macht Planung verständlich – doch nicht jede Altersgruppe kommt digital gleich gut mit</h2>
+<div class="voices">
+<div><h3>Milana, 21</h3><blockquote>„Durch unsere ‚digitale Zwillingsstadt‘ können wir nun die Planungsideen nachvollziehen.“</blockquote><p class="eig">Spricht für: niedrigschwellig, realitätsnah</p></div>
+<div><h3>Kristjan, 43</h3><blockquote>„Die ‚Virtual Green Planner‘-App macht richtig Spaß. […] Selbst meine Schwiegermutter kann mit diesem niederschwelligen Angebot umgehen.“</blockquote><p class="eig">Spricht für: niedrigschwellig, offen & modular</p></div>
+<div><h3>Meriliis, 74</h3><blockquote>„So viel Digitalisierung kann ich in meinem Alter gar nicht mehr so gut verstehen. Zum Glück gibt es seit dem Frühjahr 2023 das ‚Permanent Centre‘ […], unser physischer Treffpunkt.“</blockquote><p class="eig">Zeigt: Ohne analogen Ort droht eine <button class="fb" data-g="kluft" style="--c:var(--b)">digitale Kluft</button></p></div>
+</div>
+<p class="small">Aussagen aus dem Material M7 [1]; die Fotos im Heft sind Agenturbilder, die Personen daher vermutlich Materialfiguren. Zuordnung zu den Eigenschaften: eigene Analyse.</p>
+<div class="ho"><b>Kurz:</b> <button class="fb" data-g="partizipation" style="--c:var(--p)">Partizipation</button> wird leichter (Milana, Kristjan) · Ältere brauchen einen analogen Ort (Meriliis) · digitale und analoge Beteiligung gehören zusammen</div>
+</section>
+
+<style>
+.par{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,30px);margin-top:.6em}
+.par>div{border-top:6px solid var(--c);padding-top:10px;font-size:var(--t2)}
+@media (max-width:900px){.par{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s8" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--p)">
+<p class="kick">Teil A · Beteiligung in der Praxis</p>
+<h2>Bürgerinnen und Bürger planen mit: am Bildschirm zu Hause und an einem festen Ort in der Innenstadt</h2>
+<div class="par">
+<div style="--c:var(--a)"><h3>Virtual Green Planner</h3><p>Frei verfügbare 3D-Anwendung, in der man Bebauung und Grünflächen selbst entwirft und Varianten diskutiert. Getestet in einem rund 400 ha großen Gebiet in Tallinn.</p><p class="small">[4] [6] [7]</p></div>
+<div style="--c:var(--a)"><h3>Urban Tempo</h3><p>Zeigt einzelne Plätze im Detail: Pflanzen wachsen, wechseln mit den Jahreszeiten und verändern sich durch Pflege. Testgebiet in Tallinn: der Toompark, 14,5 ha.</p><p class="small">[5] [7]</p></div>
+<div style="--c:var(--p)"><h3>Avalinn</h3><p>„Offene Stadt“: ein Planungsort in der Innenstadt (Kaarli pst 1), laut Projekt der erste Raum in Tallinn für digital unterstützte Beteiligung. Im Material heißt er „Permanent Centre“ (M7).</p><p class="small">[4]</p></div>
+</div>
+<p class="small" style="margin-top:.8em">Hintergrund: Tallinn war 2023 Grüne Hauptstadt Europas [4]. Die Stadtstrategie „Tallinn 2035“ hält fest, dass der Stadtteil Kesklinn bisher keinen Plan für ein Grünnetz hat [8].</p>
+<div class="ho"><b>Kurz:</b> Virtual Green Planner (große Gebiete, eigene Entwürfe) · Urban Tempo (Detail, Wachstum) · Avalinn (analoger Ort) · Begründung: Grüne Hauptstadt 2023, fehlendes Grünnetz in Kesklinn</div>
+</section>
+
+<section class="s" id="s9" data-ch="Teil A · Zwilling" data-sp="Collin" style="--c:var(--a)">
+<p class="kick">Fazit Teil A</p>
+<h2>Der Zwilling verbindet Daten über das Grün mit der Beteiligung der Menschen – das macht ihn besonders</h2>
+<ul class="facts" style="max-width:60em">
+<li><span class="num" style="color:var(--a)">Warum</span><span>Wenig Grün in der Innenstadt, Hitzeinseln durch den Klimawandel, Ziel: Grünzüge (M1, M6)</span></li>
+<li><span class="num" style="color:var(--a)">Wie</span><span>Jeder Baum als Datensatz, Sonne und Schatten werden berechnet, Varianten virtuell getestet (M5, M6)</span></li>
+<li><span class="num" style="color:var(--p)">Wer</span><span>Bürger entwerfen mit, digital und vor Ort; Ältere brauchen den analogen Ort (M7)</span></li>
+</ul>
+<p class="pr" style="font:700 clamp(40px,4vw,70px) var(--fc);margin:.4em 0 0">Fragen zu Teil A?</p>
+<p class="small pr">Antwortet: Collin Adolph</p>
+<div class="ho"><b>Kurz:</b> Warum: wenig Grün, Hitze · Wie: Baum als Datensatz, Prognosen · Wer: Bürger digital und analog</div>
+</section>
+
+<!-- ===== Teil B ===== -->
+<section class="s hero" id="t2" data-ch="Teil B · Digitalisierung" data-sp="Linus">
+<img src="img/skyline_2025.jpg" alt="Hochhäuser in Tallinns Innenstadt von der Ostsee aus gesehen"><div class="shade"></div>
+<div class="cap"><p class="kick" style="color:#fff">Teil B</p><h1>Ohne digitalen Staat kein digitaler Zwilling</h1><p class="lq">Was muss ein Land schon können, damit so ein Zwilling funktioniert?</p></div>
+<span class="credit">Tallinn, September 2025 · Sander Valdre, CC BY 4.0 [B2]</span>
+</section>
+
+<style>
+.tl{position:relative;margin:.8em 0 1em;padding-left:0}
+.tl div{display:grid;grid-template-columns:4.2em 1fr;gap:1em;padding:.45em 0;border-top:1px solid var(--rule);font-size:var(--t3)}
+.tl b{font:700 1.25em var(--fc);color:var(--b)}
+.big4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.big4 div{border-top:4px solid var(--b);padding-top:8px;font-size:var(--t3)}
+.big4 .num{color:var(--b);font-size:clamp(40px,4vw,70px)}
+</style>
+<section class="s split" id="s11" data-ch="Teil B · Digitalisierung" data-sp="Linus" style="--c:var(--b)">
+<div>
+<p class="kick">Teil B · Estland (M3)</p>
+<h2>Estland erledigt 99 % seiner Staatsleistungen digital – vorbereitet seit den 1990er-Jahren</h2>
+<div class="tl">
+<div><b>1996</b><span>Plan: Internet in allen Schulen</span></div>
+<div><b>2001</b><span>alle Schulen angeschlossen; elektronischer Personalausweis wird Pflicht (M3)</span></div>
+<div><b>2014</b><span><button class="fb" data-g="eres" style="--c:var(--b)">e-Residency</button>: digitale Staatsbürgerschaft für Menschen im Ausland</span></div>
+</div>
+<p class="small">1,331 Mio. Einwohner (2021) auf 45 339 km² [1] M3</p>
+</div>
+<div class="big4">
+<div><span class="num">99 %</span><p>der staatlichen Dienstleistungen digital erledigt</p></div>
+<div><span class="num">100 %</span><p>der Arztrezepte online ausgestellt</p></div>
+<div><span class="num">85 %</span><p>der Bevölkerung mit Breitbandanschluss</p></div>
+<div><span class="num">30 %</span><p>wählen online<span class="calc">2023 bei einer landesweiten Wahl laut Regierung erstmals 51 % [9]</span></p></div>
+<p class="small" style="grid-column:1/-1;margin:0">Werte aus M3 [1], ohne Bezugsjahr im Heft.</p>
+</div>
+<div class="ho" style="grid-column:1/-1"><b>Kurz:</b> früh angefangen (Schulen 1996–2001) · Pflicht-ePA seit 2001 · e-Residency 2014 · 99 % Staatsleistungen digital · Grundlage für den Zwilling: Bürger sind digitale Verfahren gewohnt</div>
+</section>
+
+<style>
+.pil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:.6em}
+.pil button{all:unset;cursor:pointer;display:block;border-top:6px solid var(--b);padding:10px 4px 0}
+.pil button h3{color:var(--b)}
+.pil .d{font-size:var(--t3)}
+.pil .z{display:none;margin-top:.6em;padding:8px 10px;background:color-mix(in srgb,var(--a) 8%,#fff);border-left:4px solid var(--a);font-size:var(--t3)}
+.pil button[aria-pressed=true] .z{display:block}
+body.handout .pil .z{display:block}
+@media (max-width:900px){.pil{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s12" data-ch="Teil B · Digitalisierung" data-sp="Linus" style="--c:var(--b)">
+<p class="kick">Teil B · Eckpfeiler (M2) und Prüfung (Aufgabe 6)</p>
+<h2>Der Zwilling erfüllt alle drei Eckpfeiler – am schwächsten beim breiten Zugang</h2>
+<div class="pil" id="pil">
+<button aria-pressed="false"><h3>1 · Breiter Zugang</h3><p class="d">Maßstab ist der Nutzer: breite Akzeptanz, frühe IT-Erziehung in der Schule, Datenschutz gesetzlich verankert.</p><p class="z"><b>Im Zwilling:</b> teilweise erfüllt. Bürger können mitplanen (Kristjan), aber Ältere brauchen einen analogen Ort (Meriliis).</p></button>
+<button aria-pressed="false"><h3>2 · <span class="fb" data-g="interop" style="--c:var(--b)">Interoperabilität</span></h3><p class="d">Systeme tauschen Daten effizient aus; technische Normen machen das möglich.</p><p class="z"><b>Im Zwilling:</b> erfüllt. Drohnen-, Scan- und Stadtdaten fließen automatisch in ein Modell, Tallinn und Helsinki teilen die Werkzeuge (M5, M6).</p></button>
+<button aria-pressed="false"><h3>3 · <span class="fb" data-g="ergo" style="--c:var(--b)">Ergonomie</span></h3><p class="d">Systeme passen sich den Bedürfnissen an; Beispiel: ein Ausweis mit PIN für Bank, Laden, Bus und Amt.</p><p class="z"><b>Im Zwilling:</b> erfüllt. Die Oberfläche ist „niederschwellig“, Ergebnisse sind sichtbar statt in Fachsprache (Milana).</p></button>
+</div>
+<p class="small" style="margin-top:.8em">Eckpfeiler: [1] M2. Prüfung: eigene Analyse mit M5–M7. <span class="pr">Antippen zeigt die Prüfung.</span></p>
+<div class="ho"><b>Kurz:</b> Eckpfeiler: breiter Zugang · Interoperabilität · Ergonomie · Prüfung: Interoperabilität und Ergonomie erfüllt, breiter Zugang nur mit analogem Ort</div>
+</section>
+
+
+
+<style>
+.lim{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);margin-top:.6em}
+.lim>div{border-top:4px solid var(--ink);padding-top:8px;font-size:var(--t3)}
+@media (max-width:1000px){.lim{grid-template-columns:1fr 1fr}}
+</style>
+<section class="s" id="s13" data-ch="Teil B · Digitalisierung" data-sp="Linus" style="--c:var(--ink)">
+<p class="kick">Teil B · Grenzen (Aufgabe 7)</p>
+<h2>Ein Zwilling ist nur so gut wie seine Daten, sein Budget und der politische Wille dahinter</h2>
+<div class="lim">
+<div><h3>Kosten</h3><p>Drohnenflüge, Scans, Software und Personal kosten dauerhaft – nicht nur beim Aufbau.</p></div>
+<div><h3>Zeit</h3><p>Ein Baum braucht Jahrzehnte; ob die Prognose stimmt, zeigt sich erst spät.</p></div>
+<div><h3>Politik</h3><p>Das Modell zeigt Varianten, entscheiden muss der Stadtrat. Der Konflikt Grün gegen Auto bleibt.</p></div>
+<div><h3>Datenschutz</h3><p>Sensoren und Kameras erfassen auch Menschen; Vertrauen ist Voraussetzung (M4: „zuverlässig & vertrauenswürdig“).</p></div>
+<div><h3>Digitale Kluft</h3><p>Wer nicht digital ist, plant nicht mit – außer es gibt analoge Orte (M7).</p></div>
+</div>
+<p class="small" style="margin-top:.8em">Eigene Analyse auf Grundlage von M1–M7 [1].</p>
+<div class="ho"><b>Kurz:</b> Kosten · Zeit · Politik · Datenschutz · digitale Kluft – der Zwilling unterstützt Entscheidungen, er trifft sie nicht</div>
+</section>
+
+<style>
+.cities{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,2.6vw,40px);align-items:start}
+.cities svg{width:100%;height:min(52vh,460px)}
+#ctxt{font-size:var(--t3)}
+#ctxt h3{color:var(--a)}
+@media (max-width:900px){.cities{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s14" data-ch="Teil B · Digitalisierung" data-sp="Linus" style="--c:var(--a)">
+<p class="kick">Teil B · Andere Städte (M8, M9)</p>
+<h2>Digitale Zwillinge gibt es von Wellington bis Hamburg – Tallinn ist eine von vielen Städten</h2>
+<div class="cities">
+<svg id="eu" viewBox="0 0 800 600" role="img" aria-label="Europakarte mit Städten, die digitale Zwillinge nutzen"></svg>
+<div><div class="btns" id="cbtn"></div><div id="ctxt"></div><svg id="world" viewBox="0 0 1000 520" style="height:auto;max-height:24vh;margin-top:.6em" role="img" aria-label="Weltkarte: Lage von Amaravati und Wellington"></svg></div>
+</div>
+<p class="small">Städte und Beschreibungen: [1] M8, M9; Inhalte [6] [10]–[12] [14] [16] [22]–[26] · Karten: Natural Earth über world-atlas [13]</p>
+<div class="ho"><b>Kurz:</b> Amaravati (von Anfang an geplant) · Cambridge (Forschung) · Wellington (3D, Echtzeitsensoren) · Helsinki-Kalasatama · Rotterdam (Kooperationsplattform) · Zürich (responsive Stadt) · Hamburg (Connected Urban Twins mit Leipzig, München)</div>
+</section>
+
+<style>
+.verdict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,44px);margin-top:.6em}
+.verdict>div{border-top:6px solid var(--c);padding-top:10px;font-size:var(--t3)}
+.verdict ul{margin:.3em 0 0;padding-left:1.1em}
+.tease{margin-top:1.1em;padding:12px 16px;background:var(--paper);border-radius:4px;font-size:var(--t3)}
+@media (max-width:900px){.verdict{grid-template-columns:1fr}}
+</style>
+<section class="s" id="s15" data-ch="Urteil" data-sp="Collin und Linus im Wechsel" style="--c:var(--ink)">
+<p class="kick">Urteil (Aufgabe 9)</p>
+<h2>Ein Vorbild für das Wie, kein Bauplan zum Kopieren: Die Voraussetzungen hat Tallinn sich über 25 Jahre geschaffen</h2>
+<div class="verdict">
+<div style="--c:var(--a)"><h3>Übertragbar</h3><ul><li>Grün als eigene Datenebene, Prognose statt Bauchgefühl</li><li>Varianten zeigen, bevor gebaut wird</li><li>digitale und analoge Beteiligung zusammen</li></ul></div>
+<div style="--c:var(--b)"><h3>Nicht ohne Weiteres übertragbar</h3><ul><li>Bürger, die seit 2001 digitale Verwaltung gewohnt sind</li><li>Datenschutz und Datenaustausch, die schon funktionieren</li><li>Geld und Personal für Daten, die ständig aktuell bleiben</li></ul></div>
+</div>
+<div class="tease"><b>Ausblick:</b> Im Projektkurs „Labor Erde 2.0“ könnten wir Hitze, Frischluft und Regenwasser für Werl untersuchen – so etwas wie einen kleinen Zwilling.</div>
+<p class="small" style="margin-top:.6em">Eigenes Urteil auf Grundlage von M1–M9 [1].</p>
+<div class="ho"><b>Kurz:</b> Vorbild für Methode und Beteiligung · Voraussetzungen (digitaler Staat, Daten, Geld) fehlen anderswo oft · Urteil begründen, nicht nur behaupten</div>
+<p class="pr" style="font:700 clamp(40px,4vw,70px) var(--fc);margin:.4em 0 0">Fragen?</p>
+<p class="small pr">Teil B beantwortet Linus Roy, Teil A Collin Adolph</p>
+</section>
+
+
+
+<style>
+#s16 ol{columns:2;column-gap:40px;font-size:13px;padding-left:2.2em;margin:.4em 0}
+#s16 li{break-inside:avoid;margin-bottom:4px;overflow-wrap:anywhere}
+@media (max-width:900px){#s16 ol{columns:1}}
+</style>
+<section class="s" id="s16" data-ch="Quellen" style="--c:var(--ink)">
+<h2 style="font-size:clamp(26px,2.4vw,40px)">Quellen und Bildnachweise</h2>
+<p class="small" style="margin-top:-.4em">Linus Roy · Collin Adolph · Visualisierung erstellt mithilfe von Claude (Anthropic) · letzter Zugriff auf alle Links: 19.12.2026</p>
+<ol id="refs"></ol>
+<h3 style="margin:1em 0 .3em">Bilder</h3>
+<ol id="pics" style="list-style:none;padding-left:0"></ol>
+</section>
+</main>
+
+<nav id="nav" aria-label="Folien"><button id="prev" aria-label="Vorherige Folie">←</button><button id="next" aria-label="Nächste Folie">→</button></nav>
+<div id="who"></div>
+<style>
+#nm{position:fixed;inset:0;z-index:30;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px clamp(16px,4vw,48px) calc(24px + env(safe-area-inset-bottom));height:100vh;height:100dvh;box-sizing:border-box;color:var(--ink)}
+#nm[hidden]{display:none}
+#nm .nmbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:16px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+#nm .nmbar .btn{margin-left:auto}
+#nm .nmsync{color:var(--mute)}#nm .nmsync[data-on=true]{color:var(--a)}
+#nm h2{font-size:clamp(26px,3vw,40px);margin:.5em 0 .1em}
+#nm .nmsp{font-weight:600;color:var(--mute);margin:0 0 .4em}
+#nm .nmb{font-size:clamp(22px,2.4vw,30px);line-height:1.35;padding-left:0;list-style:none}
+#nm .nmb li{margin:.35em 0}#nm .nmb li::before{content:"– "}
+#nm details{font-size:18px;border-top:1px solid var(--rule);padding:.5em 0}#nm summary{cursor:pointer;font-weight:600;min-height:32px}
+#nm .nmnext{color:var(--mute);font-size:17px}
+#nm .nmnav{display:flex;gap:12px;margin-top:12px}#nm .nmnav .btn{flex:1;min-height:56px;font-size:20px}
+</style>
+<div id="pop" role="dialog" aria-live="polite"></div>
+<div id="bigmap" role="dialog" aria-label="Karte Hitzeinseln Tallinn" hidden><div class="bm"><button class="btn" id="bmx">Schließen</button><p class="small" id="bminfo">Stadtteil antippen</p><svg id="bmsvg"></svg></div></div>
+<style>#bigmap{position:fixed;inset:0;z-index:20;background:rgba(10,20,15,.55);display:grid;place-items:center}#bigmap[hidden]{display:none}#bigmap .bm{background:#fff;border-radius:6px;padding:14px;width:min(96vw,1300px);height:min(94vh,960px);display:grid;grid-template-rows:auto auto 1fr;gap:6px}#bmsvg{width:100%;height:100%}#bmx{justify-self:end}#bminfo{font-size:16px;color:var(--ink);margin:0}</style>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,s,o={})=>{const t=el('text',{x,y,'font-size':o.s||14,'font-weight':o.w||500,fill:o.c||'#17221e','text-anchor':o.a||'start'},p);t.textContent=s;return t};
+const fmt=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const A=css('--a'),B=css('--b'),PP=css('--p');
+
+// ---------- Fachbegriffe ----------
+const GL={
+gruenzug:['Grünzug','Durchgehendes Band aus Grünflächen, das Parks, Plätze und Straßen miteinander verbindet. Es kühlt, lässt Luft zirkulieren und dient als Weg für Fußgänger und Radfahrer.','M1: Tallinner Straßenzüge sollen für den Autoverkehr gesperrt und zu promenadenartigen Grünzügen werden.'],
+udz:['Urbaner digitaler Zwilling','Datenmodell einer ganzen Stadt oder eines Stadtteils, das ständig mit realen Daten aktualisiert wird. Es ist modular: Je nach Zweck werden andere Datenebenen kombiniert, etwa Gebäude, Verkehr oder Vegetation.','Tallinns Zwilling enthält dank Green Twins eine eigene Ebene für Bäume und Grünflächen.'],
+mikroklima:['Mikroklima','Klima auf sehr kleinem Raum, etwa in einer Straße oder einem Park. Es wird von Bebauung, Versiegelung, Wasser und Vegetation bestimmt und kann deutlich vom Klima der Gesamtstadt abweichen.','Eine baumbestandene Straße ist an einem Sommertag spürbar kühler als eine breite Asphaltstraße ohne Schatten.'],
+partizipation:['Partizipation','Beteiligung der Bürgerinnen und Bürger an Planungs- und Entscheidungsprozessen, zum Beispiel durch Anhörungen, Workshops oder digitale Werkzeuge.','In Tallinn können Bürger mit dem Virtual Green Planner eigene Entwürfe für ein Stadtgebiet machen.'],
+kluft:['Digitale Kluft','Ungleicher Zugang zu digitalen Angeboten und ungleiche Fähigkeit, sie zu nutzen – etwa zwischen Alt und Jung, Arm und Reich oder Stadt und Land.','Meriliis (74) kommt mit der App nicht zurecht und nutzt deshalb den physischen Treffpunkt (M7).'],
+eres:['e-Residency','Digitale Identität, die Estland seit 2014 auch Menschen gibt, die nicht in Estland leben. Sie ist keine echte Staatsbürgerschaft, erlaubt aber zum Beispiel, online ein Unternehmen in Estland zu gründen.','Im Heft (M3) heißt sie „digitale Staatsbürgerschaft“.'],
+interop:['Interoperabilität','Fähigkeit verschiedener Systeme, Daten auszutauschen und gemeinsam zu nutzen. Voraussetzung sind gemeinsame technische Normen.','Wenn Drohnendaten, Baumkataster und 3D-Stadtmodell dasselbe Format nutzen, fließen sie automatisch in einen Zwilling.'],
+ergo:['Ergonomie (digital)','Anpassung digitaler Systeme an die Bedürfnisse und Fähigkeiten der Nutzer, sodass sie leicht und ohne Fachwissen bedienbar sind.','Estlands Ausweis mit PIN funktioniert für Bank, Einkauf, Bus und Behörde (M2).'],
+hitze:['Städtische Hitzeinsel','Stadtgebiet, das deutlich wärmer ist als sein Umland, weil Asphalt und Gebäude Wärme speichern und Grün fehlt.','M6: Gezielte Pflanzungen sollen die zunehmende Bildung von Hitzezonen abschwächen.'],
+frischluft:['Frischluftschneise','Unbebauter, möglichst grüner Streifen, durch den kühlere Luft aus Parks oder dem Umland in die Stadt strömen kann. Er darf nicht durch Gebäude verbaut werden.','Tallinn plant um die Altstadt einen 100 m breiten Grünkorridor, den Bastionsgürtel (Bastionaalvöönd).'],
+schwamm:['Schwammstadt','Stadtplanung, die Regenwasser wie ein Schwamm aufnimmt, speichert und verzögert wieder abgibt – durch Verdunstung, Versickerung oder Nutzung –, statt es schnell in die Kanalisation abzuleiten.','Grünflächen, begrünte Dächer und Mulden halten bei Starkregen Wasser zurück und kühlen an heißen Tagen durch Verdunstung.'],
+smart:['Smart City','Stadt, die digitale Technik und Daten nutzt, um Verwaltung, Verkehr, Energie und Planung effizienter, nachhaltiger und bürgernäher zu machen.','Aufgabe 3 im Material: Wie präsentiert sich Tallinn selbst als Smart City?']
+};
+const pop=$('#pop');
+document.addEventListener('click',e=>{const b=e.target.closest('.fb');if(!b){if(!e.target.closest('#pop'))pop.style.display='none';return}
+ e.stopPropagation();const g=GL[b.dataset.g];if(!g)return;pop.innerHTML='';
+ pop.style.setProperty('--pc',getComputedStyle(b).getPropertyValue('--c').trim()||A);
+ const l=document.createElement('p');l.className='lab';l.textContent='Fachbegriff';const h=document.createElement('b');h.textContent=g[0];
+ const d=document.createElement('div');d.textContent=g[1];const x=document.createElement('div');x.className='ex';x.textContent='Beispiel: '+g[2];pop.append(l,h,d,x);pop.style.display='block';
+ const r=b.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;let px=Math.min(innerWidth-w-12,Math.max(12,r.left)),py=r.bottom+8;if(py+hh>innerHeight-10)py=r.top-hh-8;pop.style.left=px+'px';pop.style.top=Math.max(60,py)+'px'},true);
+addEventListener('keydown',e=>{if(e.key=='Escape')pop.style.display='none'});
+
+// ---------- Folien ----------
+const HO=document.body.classList.contains('handout');
+const S=$$('.s'),CHC={Einstieg:'var(--ink)','Teil A · Zwilling':'var(--a)','Teil B · Digitalisierung':'var(--b)',Urteil:'var(--ink)',Quellen:'var(--ink)'};
+const CHN=[...new Set(S.map(s=>s.dataset.ch))];
+CHN.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.setProperty('--c',CHC[n]||'var(--ink)');b.onclick=()=>go(S.findIndex(s=>s.dataset.ch==n));$('#chap').appendChild(b)});
+let cur=0;
+const mark=()=>{const k=CHN.indexOf(S[cur].dataset.ch);[...$('#chap').children].forEach((b,j)=>b.classList.toggle('on',j==k))};
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));pop.style.display='none';
+ if(HO){S[cur].scrollIntoView({behavior:'smooth'});mark();return}
+ S.forEach((s,j)=>s.classList.toggle('on',j==cur));mark();document.dispatchEvent(new Event('slidechange'));
+ $('#cnt').textContent=(cur+1)+' / '+S.length;$('#who').textContent=S[cur].dataset.sp?'Spricht: '+S[cur].dataset.sp:'';
+ if(location.hash!='#s'+cur)history.replaceState(null,'','#s'+cur)}
+if(HO){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=S.indexOf(e.target);mark()}}),{rootMargin:'-45% 0px -50% 0px'});S.forEach(s=>io.observe(s));
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})}
+else{
+ $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+ addEventListener('hashchange',()=>{const n=+location.hash.slice(2);if(n!==cur)go(n||0)});}
+
+const press=(wrap,btn)=>[...wrap.children].forEach(b=>b.setAttribute('aria-pressed',b==btn));
+
+// Handout-Rechner
+
+
+// ---------- Eigenschaften (M4) ----------
+const PROPS=[['intelligent','reagiert auf Ereignisse, liefert Entscheidungsgrundlagen, ermöglicht Prognosen'],['offen & modular','nutzt Standards und Referenzmodelle, setzt auf zukunftsfähige Technologien, plant effizient mit real verfügbaren Ressourcen'],['realitätsnah','ist bedarfsorientiert, bildet eine reale Ist-Situation ab, nutzt verschiedene digitale Ressourcen und Methoden'],['niedrigschwellig','ist leicht und barrierearm zugänglich, hat eine vereinfachte, zielgruppengerechte Oberfläche, lässt visualisierte Ergebnisse teilen'],['zuverlässig & vertrauenswürdig','folgt Datenschutz und Informationssicherheit, ist hoch verfügbar, verarbeitet große Datenmengen in Echtzeit']];
+PROPS.forEach(([n,d])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',HO);b.append(n);const sp=document.createElement('span');sp.textContent=d;b.append(sp);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');$('#props').appendChild(b)});
+
+
+// ---------- Theorie: Hitzeinsel, Frischluftschneise, Schwammstadt ----------
+if($('#thtabs')){
+ const HEAT='#c8412f',AIR='#2f7fa8',SOIL='#8a6a45';let green=false,blocked=false,lvl=0;
+ const fig=$('#thfig'),tx=$('#thtxt');
+ const para=(h,t)=>{const p=document.createElement('p');if(h){const b=document.createElement('b');b.textContent=h+' ';p.append(b)}p.append(t);tx.append(p)};
+ const ctrl=(list,on,fn)=>{const w=document.createElement('div');w.className='btns';list.forEach((n,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.setAttribute('aria-pressed',on(i));b.onclick=()=>{fn(i);draw()};w.append(b)});tx.append(w)};
+ const T={
+ heat(){const svg=el('svg',{viewBox:'0 0 800 420',role:'img','aria-label':'Schema: Temperaturprofil über Umland, Vorstadt, Innenstadt, Park und Wohngebiet'});fig.append(svg);
+  const zones=[[0,120,'Umland'],[120,260,'Vorstadt'],[260,470,'Innenstadt'],[470,570,'Park'],[570,700,'Wohngebiet'],[700,800,'Umland']];
+  el('rect',{x:0,y:330,width:800,height:90,fill:'#e9ece6'},svg);
+  const houses=(a,b,hmin,hmax,w)=>{for(let x=a+6;x<b-w;x+=w+6){const h=hmin+((x*37)%(hmax-hmin+1));el('rect',{x,y:330-h,width:w,height:h,fill:'#fff',stroke:'#8a918b'},svg)}};
+  const trees=(a,b,r)=>{for(let x=a+12;x<b-8;x+=26){el('rect',{x:x-2,y:312,width:4,height:18,fill:'#7a5a3a'},svg);el('circle',{cx:x,cy:304,r,fill:A},svg)}};
+  trees(0,120,10);houses(120,260,22,36,20);houses(260,470,60,130,26);trees(470,570,13);houses(570,700,34,60,22);trees(700,800,10);
+  if(green){trees(260,470,8);[[300,250],[380,230],[440,262]].forEach(([x,y])=>{el('rect',{x:x-14,y,width:28,height:5,fill:A},svg)})}
+  zones.forEach(([a,b,n])=>txt(svg,(a+b)/2,356,n,{a:'middle',s:14,w:600,c:'#58655f'}));
+  // Schema-Kurve: Abstand zum Umland, nachts stärker
+  const amp=green?.62:1,base=270,peak=v=>base-v*amp;
+  const pts=[[0,0],[100,0],[170,30],[250,55],[365,100],[470,70],[520,25],[570,55],[640,62],[700,20],[800,0]].map(([x,v])=>[x,peak(v*(x>=470&&x<=570?(green?1:1):1))]);
+  const d='M'+pts.map(p=>p.join(',')).join(' L');
+  el('path',{d,fill:'none',stroke:HEAT,'stroke-width':4,'stroke-linejoin':'round'},svg);
+  el('line',{x1:0,y1:base,x2:800,y2:base,stroke:'#58655f','stroke-dasharray':'6 6'},svg);txt(svg,6,base+16,'Temperatur im Umland',{s:12,c:'#58655f'});
+  txt(svg,365,peak(100)-14,green?'mit Grün: kleinerer Abstand zum Umland':'Innenstadt wärmer als das Umland',{a:'middle',s:15,w:700,c:HEAT});
+  txt(svg,520,peak(25)+26,'Park kühler',{a:'middle',s:13,w:600,c:A});
+  txt(svg,12,24,'Lufttemperatur (Schema, keine Messwerte)',{s:13,w:600,c:'#58655f'})},
+ air(){const svg=el('svg',{viewBox:'0 0 800 420',role:'img','aria-label':'Schema: Frischluftschneise zwischen Umland und Stadt'});fig.append(svg);
+  el('rect',{x:0,y:0,width:220,height:420,fill:A,opacity:.25},svg);txt(svg,110,30,'Umland, Wiesen, Wald',{a:'middle',s:14,w:700,c:A});txt(svg,110,50,'nachts kühle Luft',{a:'middle',s:13,c:A});
+  for(let y=20;y<420;y+=46)for(let x=240;x<800;x+=58){if(y>170&&y<250)continue;el('rect',{x,y,width:44,height:34,fill:'#fff',stroke:'#8a918b'},svg)}
+  el('rect',{x:220,y:176,width:580,height:68,fill:A,opacity:.35},svg);txt(svg,520,170,'Schneise: Park, Grünzug, breite Allee',{a:'middle',s:13,w:600,c:A});
+  if(blocked)[[420,180],[600,190]].forEach(([x,y])=>{el('rect',{x,y,width:60,height:58,fill:'#fff',stroke:'#17221e','stroke-width':2},svg)});
+  const stop=blocked?410:790;
+  [192,210,228].forEach((y,i)=>{el('line',{x1:150,y1:y,x2:stop,y2:y,stroke:AIR,'stroke-width':4,'marker-end':'url(#ah)'},svg)});
+  const defs=el('defs',{},svg),m=el('marker',{id:'ah',markerWidth:14,markerHeight:14,refX:10,refY:7,orient:'auto',markerUnits:'userSpaceOnUse'},defs);el('path',{d:'M0,0 L14,7 L0,14 Z',fill:AIR},m);
+  [[330,290],[700,290]].forEach(([x,y])=>{const down=blocked&&x>420,t=txt(svg,x,y,down?'kein Luftstrom: bleibt warm':'kühle Luft kommt an',{a:'middle',s:14,w:700,c:down?HEAT:AIR});t.setAttribute('stroke','#fff');t.setAttribute('stroke-width',5);t.setAttribute('paint-order','stroke')})},
+ water(){const F=[['natürlicher Boden',50,40,10],['10–20 % versiegelt',45,35,20],['35–50 % versiegelt',35,35,30],['75–100 % versiegelt',15,30,55]],[n,inf,et,ro]=F[lvl];
+  const svg=el('svg',{viewBox:'0 0 800 300',role:'img','aria-label':'Schema: Verbleib von Regenwasser je nach Versiegelung'});fig.append(svg);
+  el('rect',{x:0,y:200,width:800,height:100,fill:'#d9cdb9'},svg);const sealed=[0,.15,.42,.88][lvl];el('rect',{x:0,y:192,width:800*sealed,height:10,fill:'#6d7470'},svg);
+  for(let x=20;x<800;x+=40)el('line',{x1:x,y1:20,x2:x-10,y2:60,stroke:AIR,'stroke-width':2},svg);txt(svg,400,90,'Regen: 100 %',{a:'middle',s:16,w:700,c:AIR});
+  el('path',{d:'M120,180 C120,140 160,120 160,100',stroke:A,'stroke-width':6,fill:'none','marker-end':'url(#ah2)'},svg);
+  const defs=el('defs',{},svg);[['ah2',A],['ah3',AIR],['ah4',SOIL]].forEach(([id,c])=>{const m=el('marker',{id,markerWidth:14,markerHeight:14,refX:10,refY:7,orient:'auto',markerUnits:'userSpaceOnUse'},defs);el('path',{d:'M0,0 L14,7 L0,14 Z',fill:c},m)});
+  txt(svg,170,112,'Verdunstung '+et+' %',{s:16,w:700,c:A});
+  el('line',{x1:400,y1:185,x2:740,y2:185,stroke:AIR,'stroke-width':4+ro/8,'marker-end':'url(#ah3)'},svg);txt(svg,560,170,'Abfluss '+ro+' %',{a:'middle',s:16,w:700,c:AIR});
+  el('line',{x1:260,y1:210,x2:260,y2:280,stroke:SOIL,'stroke-width':4+inf/8,'marker-end':'url(#ah4)'},svg);txt(svg,280,262,'Versickerung '+inf+' %',{s:16,w:700,c:'#5a4128'});
+  const bar=document.createElement('div');bar.className='wbar';[[inf,SOIL,'versickert'],[et,A,'verdunstet'],[ro,AIR,'fließt ab']].forEach(([v,c,t])=>{const d=document.createElement('div');d.style.width=v+'%';d.style.background=c;d.textContent=v>=25?v+' % '+t:v+' %';d.title=v+' % '+t;bar.append(d)});fig.append(bar);
+  const p=document.createElement('p');p.className='small';p.textContent='Werte: FHWA nach North Carolina DNRCD, zitiert bei Livingston & McCarron 1992 [21]; Schema, gerundet.';fig.append(p)}};
+ const TXT={
+ heat(){para('Prinzip:','Asphalt, Beton und Dächer speichern Wärme, und es verdunstet kaum Wasser. Darum ist die Stadt wärmer als das Umland, besonders nachts.');
+  para('Was Grün tut:','Bäume spenden Schatten, Pflanzen kühlen durch Verdunstung [17].');
+  ctrl(['ohne zusätzliches Grün','mit Bäumen und Dachgrün'],i=>i==(green?1:0),i=>green=i==1)},
+ air(){para('Prinzip:','Über Wiesen und Wäldern entsteht kühle Luft. Sie strömt über freie Bahnen wie Parks und Grünzüge in die Stadt.');
+  para('Darauf kommt es an:','Die Schneise muss frei bleiben. Ein Riegelbau stoppt die Luft, dahinter bleibt es warm.');
+  ctrl(['Schneise frei','Schneise verbaut'],i=>i==(blocked?1:0),i=>blocked=i==1)},
+ water(){para('Prinzip:','Auf versiegelten Flächen fließt Regen sofort ab. Bei Starkregen läuft die Kanalisation über.');
+  para('Schwammstadt:','Grünflächen und Gründächer saugen Regen auf wie ein Schwamm und geben ihn langsam wieder ab [18].');
+  ctrl(['natürlich','10–20 %','35–50 %','75–100 % versiegelt'],i=>i==lvl,i=>lvl=i)}};
+ let tab='heat';
+ const draw=()=>{fig.innerHTML='';tx.innerHTML='';T[tab]();TXT[tab]()};
+ [['heat','Hitzeinsel'],['air','Frischluftschneise'],['water','Schwammstadt']].forEach(([k,n],i)=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{tab=k;press($('#thtabs'),b);draw()};$('#thtabs').append(b)});
+ draw();
+ if(HO){/* Handout: alle drei Mechanismen nacheinander wären zu lang; Tabs bleiben */}
+}
+
+// ---------- Hitzeinseln Tallinn (Karte und Stadtteile) ----------
+function drawCity(svg,c,click){svg.setAttribute('viewBox','0 0 '+c.w+' '+c.h);svg.innerHTML='';
+ el('path',{d:c.dist.map(d=>d[1]).join(''),fill:'#eef1ec',stroke:'none'},svg);
+ el('path',{d:c.green,fill:A,opacity:.85},svg);el('path',{d:c.heat,fill:'#c8412f',opacity:.85},svg);
+ c.dist.forEach(([n,p,[x,y]])=>{el('path',{d:p,fill:'none',stroke:'#58655f','stroke-width':2},svg);const t=txt(svg,x,y,n,{a:'middle',s:34,w:700});t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width',8)});
+ const [bx,by,bw,bh]=c.box;el('rect',{x:bx,y:by,width:bw,height:bh,fill:'none',stroke:'#17221e','stroke-width':4,'stroke-dasharray':'10 6'},svg);
+ if(click)c.dist.forEach(([n,p])=>{const h=el('path',{d:p,fill:'transparent',stroke:'none',style:'cursor:pointer'},svg);h.onclick=()=>click(n,h)})}
+function heatMap(){const c=D.city;drawCity($('#hmapsvg'),c);heatView('bars')}
+function heatView(v){const c=D.city,hb=$('#hbars');
+ if(v=='big'){$('#bigmap').hidden=false;const s=$('#bmsvg');drawCity(s,c,(n,h)=>{const r=c.rows.find(r=>r[0]==n);$('#bminfo').textContent=n+': '+fmt(r[1])+' km² · '+fmt(r[2])+' % Hitzeinsel · '+fmt(r[3])+' % große Grünflächen';s.querySelectorAll('.selD').forEach(e=>e.remove());const o=h.cloneNode();o.setAttribute('class','selD');o.setAttribute('stroke','#17221e');o.setAttribute('stroke-width',6);o.setAttribute('fill','none');s.append(o)});return}
+ if(v=='scatter'){hb.innerHTML='';const W=420,H=330,P=44,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Streudiagramm Grünanteil gegen Hitzeanteil je Stadtteil'},hb);
+  const X=g=>P+g/40*(W-P-14),Y=h=>H-P-h/50*(H-P-14);
+  el('line',{x1:P,y1:H-P,x2:W-10,y2:H-P,stroke:'#58655f'},svg);el('line',{x1:P,y1:H-P,x2:P,y2:10,stroke:'#58655f'},svg);
+  [0,10,20,30,40].forEach(g=>{txt(svg,X(g),H-P+16,g+' %',{a:'middle',s:11,c:'#58655f'})});[0,10,20,30,40,50].forEach(h=>{txt(svg,P-6,Y(h)+4,h+' %',{a:'end',s:11,c:'#58655f'})});
+  txt(svg,(W+P)/2,H-8,'große Grünflächen (Anteil der Fläche)',{a:'middle',s:12,w:600,c:A});const t=txt(svg,14,(H-P)/2,'Hitzeinsel (Anteil)',{a:'middle',s:12,w:600,c:'#c8412f'});t.setAttribute('transform',`rotate(-90 14 ${(H-P)/2})`);
+  c.rows.forEach(([n,km,hp,gp])=>{el('circle',{cx:X(gp),cy:Y(hp),r:4+Math.sqrt(km)*1.3,fill:'#c8412f',opacity:.75},svg);txt(svg,X(gp)+9,Y(hp)+(n=='Põhja-Tallinn'?14:-7),n,{s:12,w:600})});
+  const p=document.createElement('p');p.className='small';p.textContent='Je größer der Punkt, desto größer der Stadtteil. Je mehr großes Grün, desto weniger Hitzeinsel – ein Zusammenhang, kein Beweis.';hb.append(p);return}
+ hb.innerHTML='';hb.innerHTML='';const h=document.createElement('p');h.className='small';h.style.margin='0 0 6px';
+ h.innerHTML='Anteil an der Fläche je Stadtteil: <b style="color:#c8412f">heiß</b> / <b style="color:'+A+'">große Grünflächen</b>. Gestrichelt: Ausschnitt des 3D-Modells';hb.append(h);
+ c.rows.forEach(([n,km,hp,gp])=>{const r=document.createElement('div');r.className='drow';const l=document.createElement('span');l.textContent=n;const b=document.createElement('div');b.className='bars';
+  [[hp,'#c8412f'],[gp,A]].forEach(([v,col])=>{const x=document.createElement('div');x.style.width=Math.max(1,v*2)+'%';x.style.background=col;x.title=fmt(v)+' %';b.append(x)});
+  const v=document.createElement('span');v.className='v';v.textContent=fmt(hp,0)+' % / '+fmt(gp,0)+' %';r.append(l,b,v);hb.append(r)});
+ const s2=document.createElement('p');s2.className='small';s2.textContent='Ganz Tallinn: '+fmt(c.heatKm2)+' km² von '+fmt(c.cityKm2)+' km² = '+fmt(c.heatKm2/c.cityKm2*100)+' % Hitzeinsel';hb.append(s2)}
+
+// ---------- s6: Straßenquerschnitt (Modell) ----------
+const KIND={geh:['Gehweg','#d8dcd9'],park:['Parken','#b8bfbb'],fahr:['Fahrspur','#8e9692'],rad:['Radweg','#c58a8a'],gruen:['Grün','#1d6a49']};
+function street(svg,box,segs){svg.innerHTML='';const S=26,x0=25;let x=x0;
+ el('rect',{x:0,y:0,width:700,height:300,fill:'#f2f5f3'},svg);
+ segs.forEach(([k,w])=>{const[n,c]=KIND[k];el('rect',{x,y:150,width:w*S,height:40,fill:c,stroke:'#fff','stroke-width':1.5},svg);
+  if(k=='gruen')for(let i=x+18;i<x+w*S-10;i+=46){el('rect',{x:i-2,y:105,width:4,height:45,fill:'#7a5a3a'},svg);el('circle',{cx:i,cy:100,r:18,fill:A,opacity:.85},svg)}
+  if(k=='fahr'){el('rect',{x:x+w*S/2-16,y:134,width:32,height:16,rx:3,fill:'#4e5753'},svg)}
+  if(w*S>40)txt(svg,x+w*S/2,212,n,{a:'middle',s:12,c:'#17221e',w:600});txt(svg,x+w*S/2,228,fmt(w,w%1?1:0)+' m',{a:'middle',s:11,c:'#58655f'});x+=w*S});
+ el('line',{x1:x0,y1:250,x2:x,y2:250,stroke:'#58655f'},svg);txt(svg,(x0+x)/2,270,'25 m',{a:'middle',s:13,c:'#58655f',w:600});
+ const sum=k=>segs.filter(s=>s[0]==k).reduce((a,s)=>a+s[1],0),gr=sum('gruen'),car=sum('fahr')+sum('park'),lanes=segs.filter(s=>s[0]=='fahr').length;
+ box.innerHTML='';const kp=(v,t,c)=>{const d=document.createElement('div');d.className='kpi';const b=document.createElement('b');b.style.color=c;b.textContent=v;d.append(b,t);box.append(d)};
+ kp(fmt(gr*100,0)+' m²',' Grün je 100 m Straße ('+fmt(gr,1)+' m × 100 m)',A);
+ kp(lanes+' Fahrspuren',' · Fläche für Autos: '+fmt(car/25*100,0)+' % ('+fmt(car,1)+' m von 25 m)','#4e5753')}
+if($('#street2')){const s2=()=>{const l=+$('#xl').value,p=+$('#xp').value,r=+$('#xr').value;$('#xlv').textContent=l;$('#xpv').textContent=p;$('#xrv').textContent=r;
+ const rest=25-5-l*3.5-p*2.5-r*2;const segs=[['geh',2.5]];if(p)segs.push(['park',2.5]);if(r)segs.push(['rad',2]);const g1=Math.max(0,rest)/2;if(g1)segs.push(['gruen',g1]);for(let i=0;i<l;i++)segs.push(['fahr',3.5]);if(g1)segs.push(['gruen',g1]);if(r>1)segs.push(['rad',2]);if(p>1)segs.push(['park',2.5]);segs.push(['geh',2.5]);
+ if(rest<0){$('#skpi2').textContent='Zu viel geplant: '+fmt(-rest,1)+' m mehr als die 25 m Straßenbreite. Nimm etwas weg.';$('#street2').innerHTML='';return}
+ street($('#street2'),$('#skpi2'),segs)};['xl','xp','xr'].forEach(i=>$('#'+i).oninput=s2);s2()}
+
+// ---------- s12: Eckpfeiler ----------
+$$('#pil button').forEach(b=>b.onclick=e=>{if(e.target.closest('.fb'))return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')});
+
+
+// ---------- s14: Städte ----------
+const CT={Tallinn:['Tallinn (Estland)','Green Twins: Vegetation als eigene Ebene des Zwillings, Beteiligung über App und Avalinn.','','Gebäude, Straßenbäume mit Höhe und Krone, Grünflächen und Planungsebenen; dazu Werkzeuge für Sonne, Schatten und Bürgerbeteiligung [6] [14] [16].'],
+ Helsinki:['Helsinki (Finnland)','Digitaler Zwilling des Stadtteils Kalasatama, der verschiedene digitale Dienstleistungen anbietet (M8). Partner von Tallinn bei Green Twins.','https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d','Zwei 3D-Modelle: ein Informationsmodell, in dem jedes Gebäude Daten trägt, und ein fotorealistisches Modell aus Luftbildern. Für alle Dächer und Fassaden ist berechnet, wie viel Sonnenenergie sie erhalten [22].'],
+ Rotterdam:['Rotterdam (Niederlande)','Zwilling als zentrale Kooperationsplattform zwischen Bürgern, Stadtplanung und Verwaltung (M8).','https://interoperable-europe.ec.europa.eu/collection/elise-european-location-interoperability-solutions-e-government/solution/eulf-blueprint/best-practice-4','Alle festen Objekte der Stadt – Häuser, Bäume, Bänke – im 3D-Modell, ergänzt um Live-Daten zur Nutzung, etwa ob eine Straßenlaterne brennt [23].'],
+ 'Zürich':['Zürich (Schweiz)','Weiterentwicklung zu einer „responsiven Stadt“, in der Bedürfnisse von Bewohnern, Pendlern und Touristen im Zentrum stehen (M8). Öffentlich nutzbar: Apps „Zürich virtuell“ und „Zürich 4D“ seit 2022 [11].','https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2022/02/220207a.html','Über 50 000 Gebäude sowie Bäume, Wälder und Brücken in 3D; „Zürich 4D“ zeigt die bauliche Entwicklung von der Vergangenheit bis zu geplanten Bauprojekten [11].'],
+ Cambridge:['Cambridge (Großbritannien)','Zwilling gestützt durch universitäre Forschung, für einen abgegrenzten Stadtbereich (M8).','https://www.cdbb.cam.ac.uk/node/5691','Drei Universitätsgebäude auf dem West-Cambridge-Campus mit Sensoren, die laufend Daten liefern; sie helfen, die Gebäude zu betreiben und zu warten [24].'],
+ Hamburg:['Hamburg (Deutschland)','Projekt „Connected Urban Twins“ mit Leipzig und München, gestartet 2021 (M9, [10]).','https://www.hamburg.de/politik-und-verwaltung/behoerden/senatskanzlei/aktuelles/pressemeldungen/2022-10-18-sk-connected-urban-twins-521444','Je Stadt eine Datenplattform mit Zwilling; daraus entstanden 15 Anwendungen, etwa ein 3D-Projektplaner für Bauvorhaben in Hamburg und ein Kitanetzplan für Leipzig [25].'],
+ Amaravati:['Amaravati (Indien)','Stadt im Aufbau: Zwillinge sind von Beginn an Teil der Planung (M8).','','3D-Stadtinformationsmodell, mit dem Planung und Bau der neuen Hauptstadt begleitet werden; ausgewählt 2018 (Angabe des Softwareherstellers) [26].'],
+ Wellington:['Wellington (Neuseeland)','3D-Abbild der Stadt mit Anwendungen in Echtzeitsensorik (M8); heute genutzt, um Bürger an der Klimaanpassung zu beteiligen [12].','https://wellington.govt.nz/your-council/projects/our-changing-city','Digitales Stadtmodell mit Klimadaten von Forschungsinstituten: zeigt Gefahren wie Überflutung, Erdrutsche und Meeresspiegelanstieg [12].']};
+let D=null,city='Tallinn';
+function cities(){if(!D)return;const eu=$('#eu'),wo=$('#world');eu.innerHTML='';wo.innerHTML='';
+ el('rect',{x:0,y:0,width:800,height:600,fill:'#dbe9ee'},eu);el('path',{d:D.eu.land,fill:'#e9ece6',stroke:'#b9c4be','stroke-width':.8},eu);
+ el('path',{d:D.world.sphere,fill:'#dbe9ee'},wo);el('path',{d:D.world.land,fill:'#e9ece6',stroke:'#b9c4be','stroke-width':.6},wo);
+ for(const k in CT){const on=k==city,col=k=='Tallinn'?A:'#17221e';
+  const pe=D.eu.pts[k];if(pe[0]>0&&pe[0]<800&&pe[1]>0&&pe[1]<600){const g=el('g',{style:'cursor:pointer'},eu);g.onclick=()=>setCity(k);
+   el('circle',{cx:pe[0],cy:pe[1],r:on?11:7,fill:on?col:'#fff',stroke:col,'stroke-width':3},g);const dy=k=='Helsinki'?-14:k=='Tallinn'?28:5;
+   const t=txt(g,pe[0]+(k=='Cambridge'?-14:14),pe[1]+dy,k,{s:17,w:on?700:600,c:col,a:k=='Cambridge'?'end':'start'});t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width',4)}
+  const pw=D.world.pts[k];if(k=='Amaravati'||k=='Wellington'||k=='Tallinn'){const g=el('g',{style:'cursor:pointer'},wo);g.onclick=()=>setCity(k);el('circle',{cx:pw[0],cy:pw[1],r:on?11:8,fill:on?col:'#fff',stroke:col,'stroke-width':3},g);const t=txt(g,pw[0]+(k=='Wellington'?-12:12),pw[1]-12,k,{s:22,w:600,c:col,a:k=='Wellington'?'end':'start'});t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width',5)}}
+ const c=CT[city];$('#ctxt').innerHTML='';const h=document.createElement('h3');h.textContent=c[0];const p=document.createElement('p');p.textContent=c[1];const q=document.createElement('p');const qb=document.createElement('b');qb.textContent='Inhalt: ';q.append(qb,c[3]);$('#ctxt').append(h,p,q);
+ if(c[2]){const a=document.createElement('a');a.href=c[2];a.target='_blank';a.rel='noopener';a.textContent='Mehr dazu (Quelle) ↗';$('#ctxt').append(a)}}
+function setCity(k){city=k;[...$('#cbtn').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));cities()}
+Object.keys(CT).forEach(k=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.textContent=k;b.setAttribute('aria-pressed',k==city);b.onclick=()=>setCity(k);$('#cbtn').appendChild(b)});
+if($('#hview'))$('#hview').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;if(b.dataset.v!='big')press($('#hview'),b);heatView(b.dataset.v)};
+if($('#bmx'))$('#bmx').onclick=()=>$('#bigmap').hidden=true;
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;cities();if($('#hmapsvg'))heatMap()}).catch(()=>{$('#ctxt').textContent='Karte konnte nicht geladen werden.'});
+
+
+
+// ---------- Quellen ----------
+const REFS=`Westermann: Praxis Geographie 10/2024, S. 30–32, Materialien M1–M9 und Aufgaben 1–9 (Unterrichtsmaterial)
+Deutscher Städtetag: Urbane Digitale Zwillinge. Eine Stadt sehen, verstehen und lebenswert gestalten. Berlin, Köln, Mai 2023 | https://www.geodaten.niedersachsen.de/download/197775
+FinEst Centre for Smart Cities: GreenTwins (Pilotprojekt 2021–2023) | https://finestcentre.eu/project-pilot/greentwins/
+Estonian Research Council: GreenTwins: Redefining urban greenery design for modern cities. EurekAlert | https://www.eurekalert.org/news-releases/1002734
+Tallinn University of Technology: Reimagining public participation in urban planning in the post-Covid era | https://taltech.ee/en/news/reimagining-public-participation-urban-planning-post-covid-era
+Aalto University: Virtual Green Planner 2023 (Software-Datensatz) | https://research.aalto.fi/en/datasets/virtual-green-planner-2023-windows-64-bit-standalone-build/
+Aalto University: Plant inventory of GreenTwins project pilot areas in Tallinn and Helsinki (Datensatz) | https://research.aalto.fi/fi/datasets/plant-inventory-of-greentwins-project-pilot-areas-in-tallinn-and-/
+Stadt Tallinn: Entwicklungsstrategie „Tallinn 2035“, Freundlicher Stadtraum, Annex 1.6 | https://strateegia.tallinn.ee/en/friendly-urban-space/annex-1-6
+Republik Estland, e-Residency: Firsts from Estonia | https://www.e-resident.gov.ee/blog/posts/firsts-from-estonia/
+Freie und Hansestadt Hamburg, Senatskanzlei: Connected Urban Twins erhält DVW-Zukunftspreis, 18.10.2022 | https://www.hamburg.de/politik-und-verwaltung/behoerden/senatskanzlei/aktuelles/pressemeldungen/2022-10-18-sk-connected-urban-twins-521444
+Stadt Zürich: Medienmitteilung zu „Zürich virtuell“ und „Zürich 4D“, 7.2.2022 | https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2022/02/220207a.html
+Wellington City Council: Our Changing City | https://wellington.govt.nz/your-council/projects/our-changing-city
+Natural Earth, Landflächen 1:110 Mio. und 1:50 Mio., über das Paket world-atlas (Kartengrundlage) | https://github.com/topojson/world-atlas
+Stadt Tallinn: Tallinna linnamudel – 3D-Stadtmodell (Anwendung) | https://3d.tallinn.ee
+Stadt Tallinn: offene Geodaten-Dienste (Gebäude aus EHR/ETAK, Hitzeinseln „soojussaared 2021“, geplante Begrünung KEKO), abgerufen 20.12.2026 | https://gis.tallinn.ee/arcgis/rest/services
+Stadt Tallinn: offene Geodaten auf ArcGIS Online (Bäume aus Laserscan 2024, Grünflächen Kesklinn, Grünkorridore, große Grünflächen, Putukaväil), abgerufen 20.12.2026 | https://services3.arcgis.com/FwX2qF9JecNSRnwr/ArcGIS/rest/services
+Umweltbundesamt: Hitze in der Innenstadt: mehr Bäume und Schatten nötig (Pressemitteilung) | https://www.umweltbundesamt.de/presse/pressemitteilungen/hitze-in-der-innenstadt-mehr-baeume-schatten-noetig
+Umweltbundesamt: Schwammstadt – Zukunftskonzept für klimaresiliente und lebenswerte Städte | https://www.umweltbundesamt.de/themen/klima-energie/klimafolgen-anpassung/anpassung-an-den-klimawandel/anpassung-auf-kommunaler-ebene/schwammstadt-zukunftskonzept-fuer-klimaresiliente
+Maa- ja Ruumiamet (Estnisches Landesamt): Orthofoto, WMS-Dienst „fotokaart“, Ebene EESTIFOTO | https://kaart.maaamet.ee/wms/fotokaart?service=WMS&request=GetCapabilities
+FinEst Centre for Smart Cities: Tallinn – Helsinki Dynamic Green Information Model (GreenTwins), Video | https://www.youtube.com/watch?v=z1mrDrjBPzc
+U.S. Federal Highway Administration: Changes in runoff flow resulting from increased impervious area (nach North Carolina DNRCD, zit. bei Livingston & McCarron 1992) | https://www.environment.fhwa.dot.gov/env_topics/water/ultraurban_bmp_rpt/fig1txt.htm
+City of Helsinki: Helsinki 3D | https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d
+Interoperable Europe (EU-Kommission): EULF Blueprint, Best Practice 4 – Rotterdam Digital City | https://interoperable-europe.ec.europa.eu/collection/elise-european-location-interoperability-solutions-e-government/solution/eulf-blueprint/best-practice-4
+Centre for Digital Built Britain, University of Cambridge: West Cambridge Digital Twin Research Facility, 2022 | https://www.cdbb.cam.ac.uk/node/5691
+Friedrich-Ebert-Stiftung: Connected Urban Twins – Wie digitale Zwillinge die Stadtplanung revolutionieren | https://www.fes.de/themen/digitalisierung-2/connected-urban-twins-wie-digitale-zwillinge-die-stadtplanung-revolutionieren
+Cityzenith (Softwarehersteller, Pressemitteilung): Smart World Pro Digital Twin Software Platform Selected for New Capital City in India, 2018 | https://prnewswire.com/news-releases/cityzeniths-smart-world-pro-digital-twin-software-platform-selected-for-new-capital-city-in-india-300767327.html`;
+const PICS=`[B1] Jpatokal: Tallinn Skyline Green, 2009, CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tallinn_Skyline_Green.jpg
+[B2] Sander Valdre: Tallinn skyline 2025, CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tallinn_skyline_2025.jpg
+[B3] Luftbild im 3D-Modell: Maa- ja Ruumiamet, Orthofoto (EESTIFOTO), Ausschnitt um den Freiheitsplatz | https://kaart.maaamet.ee/wms/fotokaart?service=WMS&request=GetCapabilities`;
+const li=(r,ol)=>{const[t,u]=r.split(' | ');const l=document.createElement('li');l.append(t);if(u){l.append(' · ');const a=document.createElement('a');a.href=u;a.textContent=u;a.target='_blank';a.rel='noopener';l.append(a)}ol.append(l)};
+REFS.split('\n').forEach(r=>li(r,$('#refs')));PICS.split('\n').forEach(r=>li(r,$('#pics')));
+
+if(HO)mark();else go(Math.max(0,+location.hash.slice(2)||0));
+// ---------- Notizenansicht (iPad) und Folien-Sync über den Artefakt-Raum ----------
+if(!HO){
+ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+ let NM=/notizen/.test(location.search+location.hash)||lsGet('tl-notizen')=='1',NT=null,room=null;
+ const nm=document.createElement('div');nm.id='nm';nm.hidden=true;document.body.append(nm);
+ const mk=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;(p||nm).append(e);return e};
+ function render(){if(!NM||!NT)return;nm.innerHTML='';const n=NT[cur]||{};
+  const bar=mk('div','nmbar');mk('b',null,'Folie '+(cur+1)+' / '+S.length,bar);const st=mk('span','nmsync',room?'verbunden: folgt der Präsentation':'nicht verbunden: selbst weiterblättern',bar);st.dataset.on=!!room;
+  const x=mk('button','btn','Notizen aus',bar);x.onclick=()=>setNM(false);
+  mk('h2',null,n.t||'');mk('p','nmsp','['+(n.sp||'')+(n.sec?' · ca. '+n.sec+' Sekunden':'')+']');
+  const ul=mk('ul','nmb');(n.b||[]).forEach(t=>mk('li',null,t,ul));
+  if(n.bg){const d=mk('details');mk('summary',null,'Hintergrund',d);mk('p',null,n.bg,d)}
+  if(n.how){const d=mk('details');mk('summary',null,'So präsentierst du die Folie',d);mk('p',null,n.how,d)}
+  const nx=NT[cur+1];mk('p','nmnext',nx?'Danach: '+nx.t+' ('+nx.sp+')':'Letzte Folie');
+  const nav=mk('div','nmnav');const p=mk('button','btn','← Zurück',nav);p.onclick=()=>go(cur-1);const q=mk('button','btn','Weiter →',nav);q.onclick=()=>go(cur+1)}
+ function setNM(on){NM=on;lsSet('tl-notizen',on?'1':null);nm.hidden=!on;document.body.classList.toggle('nmode',on);if(on&&!NT)fetch('notes.json').then(r=>r.json()).then(j=>{NT=j;render()});render()}
+ document.addEventListener('slidechange',render);
+ // zweimal schnell auf den Folienzähler tippen schaltet die Notizenansicht um
+ let lastTap=0;$('#cnt').addEventListener('click',()=>{const t=Date.now();if(t-lastTap<500)setNM(!NM);lastTap=t});
+ setNM(NM);
+ if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r)return;room=r;
+  r.on('slide',d=>{if(NM&&d&&Number.isInteger(d.i)&&d.i!==cur)go(d.i)});
+  const send=()=>{if(!NM)r.emit('slide',{i:cur})};document.addEventListener('slidechange',send);send();render()}).catch(()=>{})}
+
+}
+</script>
+<script type="module" src="twin.js"></script>
+</body>
+</html>
